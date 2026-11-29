@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>History of the Car · World Car Atlas</title>
+<meta name="description" content="Timelines of the history of cars, car parts and technology, road safety, and fuel and energy.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="history">
+<main>
+  <section class="hero">
+    <p class="kicker">History</p>
+    <h1>How the car changed the world</h1>
+    <p class="lead">Four timelines: the cars themselves, the inventions inside them, the fight to make them safe, and what has fuelled them.</p>
+  </section>
+  <div class="htabs" id="htabs" role="tablist"></div>
+  <p class="hintro" id="hintro"></p>
+  <ol class="htl" id="htl"></ol>
+</main>
+<script src="data-makes.js"></script>
+<script src="data-history.js"></script>
+<script src="common.js"></script>
+<script>
+(function () {
+  const { esc } = CA, $ = s => document.querySelector(s);
+  let pick = (location.hash || "").slice(1); if (!HISTORY[pick]) pick = "cars";
+  function render() {
+    const h = HISTORY[pick];
+    $("#htabs").innerHTML = Object.entries(HISTORY).map(([k, v]) => `<button type="button" role="tab" aria-selected="${k === pick}" class="htab${k === pick ? " on" : ""}" data-k="${k}" style="--c:${v.color}">${esc(v.n)} <span>${v.ev.length}</span></button>`).join("");
+    $("#hintro").textContent = h.intro;
+    $("#htl").style.setProperty("--c", h.color);
+    $("#htl").innerHTML = h.ev.map(([y, t, d]) => `<li><span class="hy">${esc(y)}</span><div class="hcard"><h3>${esc(t)}</h3><p>${esc(d)}</p></div></li>`).join("");
+  }
+  $("#htabs").addEventListener("click", e => { const b = e.target.closest(".htab"); if (!b) return; pick = b.dataset.k; history.replaceState(null, "", "#" + pick); render(); });
+  render();
+})();
+</script>
+</body>
+</html>

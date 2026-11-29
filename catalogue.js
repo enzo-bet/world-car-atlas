@@ -25,6 +25,14 @@
   const wdLink = id => `https://www.wikidata.org/wiki/Special:GoToLinkedPage/enwiki/Q${id}`;
   const yr = (a, b) => a ? (b ? `${a}–${b}` : `from ${a}`) : (b ? `until ${b}` : "");
 
+  // hero road: a few cars from the atlas driving past
+  (function road() {
+    const box = $("#road"); if (!box) return;
+    const pool = MAKES.slice().sort(() => Math.random() - .5).slice(0, 6), d = 18;
+    // same speed per lane, evenly spaced, so cars never pile up
+    box.insertAdjacentHTML("beforeend", pool.map((m, i) => `<div class="rcar" style="--d:${i % 2 ? d : d * 1.25}s;--delay:${-(Math.floor(i / 2) / 3) * (i % 2 ? d : d * 1.25) - (i % 2 ? 0 : 2)}s;--y:${i % 2 ? 0 : 1}" title="${esc(m.n)}">${CarArt.make(m)}</div>`).join(""));
+  })();
+
   // filter options
   const used = [...new Set(MAKES.map(m => m.c))].sort((a, b) => country(a).localeCompare(country(b)));
   $("#region").innerHTML += [...new Set(used.map(c => COUNTRIES[c][2]))].sort().map(r => `<option>${r}</option>`).join("");

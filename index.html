@@ -13,10 +13,18 @@
 <main>
   <section class="hero">
     <p class="kicker">Explore</p>
-    <h1>Every car has a story</h1>
-    <p class="lead">Browse car makers from around the world, from the first mass-produced cars to today's electric hypercars. Open a make to see its history and the timeline of its famous models.</p>
+    <h1>Every car has <span class="grad">a story</span></h1>
+    <p class="lead">Browse car makers from around the world, from the first mass-produced cars to today's electric hypercars. Open a make to see its history, its models, engines and how to look after it.</p>
     <div class="stats"><div><b id="n-makes">0</b><span>makes</span></div><div><b id="n-models">0</b><span>models</span></div><div><b id="n-countries">0</b><span>countries</span></div><div><b id="n-oldest">0</b><span>oldest brand</span></div></div>
+    <div class="road" id="road" aria-hidden="true"><div class="lane"></div></div>
   </section>
+  <nav class="explore" aria-label="Explore the atlas">
+    <a href="index.html?view=models&scope=all"><span class="ex-ic">🚗</span><b>Every model</b><small>Thousands of models with versions and years</small></a>
+    <a href="globe.html"><span class="ex-ic">🌍</span><b>Globe</b><small>Car makers by country, through time</small></a>
+    <a href="parts.html"><span class="ex-ic">🔧</span><b>Parts guide</b><small>How cars work, warning lights, maintenance</small></a>
+    <a href="history.html"><span class="ex-ic">📜</span><b>History</b><small>Cars, parts, safety and fuel</small></a>
+  </nav>
+  <h2 class="sechead" id="catalogue">Catalogue</h2>
 
   <div class="toolbar">
     <div class="seg" id="view"><button type="button" data-v="makes" class="on">Makes</button><button type="button" data-v="models">Models</button></div>

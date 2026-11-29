@@ -1,0 +1,71 @@
+// ===== HISTORY TIMELINES =====
+// [year, title, text]. Dates are the commonly cited ones; some inventions had several claimants.
+const HISTORY = {
+  cars: { n: "Cars", color: "#ff7a45", intro: "From steam carriages to self-driving software: the big moments in the story of the car.", ev: [
+    [1769, "Cugnot's steam carriage", "French engineer Nicolas-Joseph Cugnot built a steam-powered vehicle to pull cannons, often called the first self-propelled road vehicle."],
+    [1886, "Benz Patent-Motorwagen", "Karl Benz patented a three-wheeled car with a petrol engine, widely seen as the first true automobile. The same year, Gottlieb Daimler and Wilhelm Maybach motorised a carriage."],
+    [1888, "The first long road trip", "Bertha Benz drove her husband's car about 100 km from Mannheim to Pforzheim without telling him, proving it was practical."],
+    [1901, "Mass production begins", "Ransom E. Olds built the Curved Dash Oldsmobile in large numbers using a stationary assembly line."],
+    [1908, "Ford Model T", "Henry Ford's simple, tough Model T went on sale. More than 15 million were built by 1927."],
+    [1913, "The moving assembly line", "Ford's Highland Park factory cut the time to build a Model T from about 12 hours to about 90 minutes."],
+    [1938, "The Volkswagen Beetle", "Production of the 'people's car' began; after the war it became the best-selling car of its era, with over 21 million built."],
+    [1948, "Post-war icons", "The Citroën 2CV, Land Rover and first Porsche arrived as Europe rebuilt."],
+    [1959, "The Mini", "Alec Issigonis turned the engine sideways and drove the front wheels, a layout most small cars still use."],
+    [1966, "The Toyota Corolla", "Launched in Japan; it went on to become the best-selling car nameplate in history."],
+    [1973, "The oil crisis", "Fuel prices jumped, pushing carmakers towards smaller, more efficient cars and boosting Japanese brands worldwide."],
+    [1997, "Toyota Prius", "The first mass-produced hybrid car went on sale in Japan."],
+    [2008, "Tesla Roadster", "A lithium-ion electric sports car showed that electric cars could be fast and have a useful range."],
+    [2010, "Nissan Leaf", "One of the first affordable, mass-market electric cars."],
+    [2020, "Electric cars go mainstream", "Electric and plug-in cars passed one in ten new car sales worldwide by 2022, led by China and Europe."],
+    [2023, "The Model Y tops the world", "An electric car became the world's best-selling car model for the first time."]
+  ] },
+  parts: { n: "Parts & technology", color: "#a77bff", intro: "The inventions inside every car, from the spark plug to the touchscreen.", ev: [
+    [1860, "The gas engine", "Étienne Lenoir built a practical internal combustion engine running on coal gas."],
+    [1876, "The four-stroke cycle", "Nicolaus Otto built the first successful four-stroke engine: intake, compression, power, exhaust. Nearly all car engines still use it."],
+    [1888, "Pneumatic tyres", "John Boyd Dunlop made the first practical air-filled tyre, first for bicycles; the Michelin brothers put them on cars in the 1890s."],
+    [1893, "The diesel engine", "Rudolf Diesel patented an engine that lights its fuel by compression alone, without a spark."],
+    [1902, "Disc brakes and spark plugs", "Frederick Lanchester patented disc brakes, and Bosch introduced a reliable high-voltage spark plug ignition."],
+    [1912, "Electric starter", "Cadillac fitted Charles Kettering's electric starter, ending the dangerous job of hand-cranking engines."],
+    [1922, "Hydraulic brakes", "The Duesenberg Model A was the first production car with hydraulic brakes on all four wheels."],
+    [1940, "Automatic gearbox", "Oldsmobile's Hydra-Matic became the first mass-produced fully automatic transmission."],
+    [1951, "Power steering", "Chrysler offered hydraulic power steering on a production car."],
+    [1957, "The rotary engine", "Felix Wankel's rotary engine first ran; Mazda later made it famous in the Cosmo and RX-7."],
+    [1962, "Turbocharged cars", "The Oldsmobile Jetfire and Chevrolet Corvair Monza Spyder were among the first turbocharged production cars."],
+    [1967, "Electronic fuel injection", "Bosch's D-Jetronic, used by Volkswagen, began the move from carburettors to computer-controlled injection."],
+    ["1980s", "Engine computers", "Engine control units became common, managing fuel, spark and emissions; the OBD-II diagnostic standard followed in 1996."],
+    [1995, "GPS navigation", "Satellite navigation systems became available in production cars, first in Japan."],
+    ["2010s", "Lithium-ion batteries", "Battery prices fell by about 90% between 2010 and 2023, making electric cars affordable."]
+  ] },
+  safety: { n: "Safety", color: "#3fb6ff", intro: "How cars became dramatically safer: belts, crumple zones, airbags and computers that brake for you.", ev: [
+    [1869, "The first car death", "Mary Ward was killed in Ireland by an experimental steam car, the first recorded death in a motor vehicle accident."],
+    [1903, "Windscreen wipers", "Mary Anderson patented a hand-operated windscreen wiper."],
+    [1914, "Traffic lights", "The first electric traffic light was installed in Cleveland, Ohio."],
+    [1927, "Safety glass", "Laminated glass that does not shatter into sharp pieces began appearing in cars."],
+    [1951, "Crumple zones", "Mercedes-Benz engineer Béla Barényi patented the crumple zone, which absorbs crash energy before it reaches people. The first car built with it was the 1959 W111."],
+    [1959, "Three-point seatbelt", "Volvo's Nils Bohlin invented the modern seatbelt. Volvo shared the patent free, and it is thought to have saved over a million lives."],
+    [1966, "US safety law", "The US created rules that led to the National Highway Traffic Safety Administration, after Ralph Nader's book 'Unsafe at Any Speed'."],
+    [1970, "Seatbelt laws", "Victoria, Australia, became the first place in the world to make wearing seatbelts compulsory."],
+    [1978, "ABS", "Bosch and Mercedes-Benz introduced electronic anti-lock brakes on the S-Class."],
+    [1981, "Airbags", "The Mercedes-Benz S-Class offered a driver airbag in Europe; airbags became standard in most countries by the 2000s."],
+    [1995, "Electronic stability control", "Bosch and Mercedes-Benz launched ESC, which brakes single wheels to stop skids. It became compulsory in the US and EU in the 2010s."],
+    [1997, "Euro NCAP", "Independent crash tests with star ratings began in Europe, pushing carmakers to compete on safety."],
+    ["2000s", "Isofix child seats", "A standard way to clip child seats to the car's frame spread worldwide."],
+    [2022, "Automatic emergency braking", "The EU made automatic emergency braking and other assistance systems compulsory on new models."]
+  ] },
+  fuel: { n: "Fuel & energy", color: "#46e08a", intro: "Steam, petrol, diesel, electricity and hydrogen: what has powered cars, and why it keeps changing.", ev: [
+    ["1830s", "Early electric carriages", "Inventors in Scotland, the Netherlands and the US built simple battery-powered carriages."],
+    [1859, "Oil boom", "Edwin Drake drilled the first commercial oil well in Pennsylvania, starting the modern oil industry."],
+    [1888, "The first filling station", "Bertha Benz bought fuel (ligroin) from a pharmacy in Wiesloch, Germany, now called the world's first filling station."],
+    [1900, "Electric cars lead", "Around 1900, electric cars outsold petrol cars in some US cities, and steam cars were common too."],
+    [1905, "Roadside pumps", "Sylvanus Bowser's petrol pump made refuelling quick and safe; early filling stations spread soon after."],
+    [1921, "Leaded petrol", "Tetraethyl lead was found to stop engine knock. It caused widespread lead pollution; the last countries banned it in 2021."],
+    [1936, "Diesel cars", "The Mercedes-Benz 260 D was one of the first production diesel passenger cars."],
+    ["1970s", "Catalytic converters", "Clean-air laws, starting with the US in 1975, required catalytic converters and unleaded fuel."],
+    [1973, "Oil shock", "An oil embargo quadrupled prices and created long queues for petrol, sparking interest in fuel economy."],
+    [1975, "Ethanol in Brazil", "Brazil's Proálcool programme began running cars on sugar-cane ethanol; most Brazilian cars now run on any mix of petrol and ethanol."],
+    [1997, "Hybrids", "Toyota's Prius combined a petrol engine with an electric motor to cut fuel use."],
+    [2014, "Hydrogen cars", "The Toyota Mirai fuel-cell car went on sale, turning hydrogen into electricity with only water from the exhaust."],
+    [2015, "The diesel scandal", "Volkswagen was found to have cheated emissions tests, speeding the shift away from diesel cars."],
+    [2035, "Petrol phase-outs", "The EU plans for new cars to emit no CO2 from 2035, and many countries have set similar targets."]
+  ] }
+};
