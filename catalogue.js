@@ -31,13 +31,14 @@
   const kindTag = x => x[4] ? ` <span class="chip kind-${x[4]}">${KIND[x[4]]}</span>` : "";
   const yr = (a, b) => a ? (b ? `${a}–${b}` : `from ${a}`) : (b ? `until ${b}` : "");
 
-  // hero road: a few cars from the atlas driving past
-  (function road() {
+  // hero: a moving strip of real photos of cars from the atlas (well-known makes first)
+  (function reel() {
     const box = $("#road"); if (!box) return;
-    const pool = MAKES.slice().sort(() => Math.random() - .5).slice(0, 6), d = 18;
-    // same speed per lane, evenly spaced, so cars never pile up
-    // 3 cars per lane, same speed per lane, a third of a lap apart
-    box.insertAdjacentHTML("beforeend", pool.map((m, i) => { const far = i % 2 === 1, dur = far ? d * 1.15 : d, slot = Math.floor(i / 2); return `<div class="rcar ${far ? "far" : "near"}" style="--d:${dur}s;--delay:${-(slot / 3) * dur - (far ? dur / 6 : 0)}s" title="${esc(m.n)}">${CarArt.drawing(m)}</div>`; }).join(""));
+    const withPhoto = MAKES.filter(m => (window.MAKE_IMG || {})[m.id]);
+    const pick = withPhoto.filter(m => m.m.length).sort(() => Math.random() - .5).slice(0, 10).concat(withPhoto.filter(m => !m.m.length).sort(() => Math.random() - .5).slice(0, 6)).sort(() => Math.random() - .5);
+    const tile = m => `<a class="reel-tile" href="#make=${m.id}" title="${esc(m.n)}">${CarArt.make(m)}<span>${esc(m.n)}</span></a>`;
+    const row = pick.map(tile).join("");
+    box.innerHTML = `<div class="reel"><div class="reel-track">${row}${row}</div></div>`;
   })();
 
   // filter options
@@ -190,7 +191,7 @@
     fetch("https://en.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(wtitle.replace(/ /g, "_"))).then(r => r.ok ? r.json() : Promise.reject()).then(s => {
       const box = $("#wiki"); if (!box || modal.hidden) return;
       if (m.q && s.extract) { const ab = $("#m-about"); if (ab) ab.remove(); } // the short text already came from Wikipedia
-      box.innerHTML = `<div class="wiki-in">${s.thumbnail ? `<img src="${esc(s.thumbnail.source)}" alt="" loading="lazy">` : ""}<div><h3>From Wikipedia</h3><p>${esc(s.extract || "")}</p></div></div>${wikiLinks}<p class="muted" style="font-size:11.5px;margin:6px 0 0">Text and picture from Wikipedia, CC BY-SA.</p>`;
+      box.innerHTML = `<div class="wiki-in"><div><h3>From Wikipedia</h3><p>${esc(s.extract || "")}</p></div></div>${wikiLinks}<p class="muted" style="font-size:11.5px;margin:6px 0 0">Text from Wikipedia, CC BY-SA.</p>`;
     }).catch(() => { const box = $("#wiki"); if (box) box.innerHTML = wikiLinks; });
     loadAll().then(() => {
       const box = $("#allm"), list = (ALL_MODELS[m.id] || []).slice().sort((a, b) => (a[2] || 9999) - (b[2] || 9999) || a[0].localeCompare(b[0]));

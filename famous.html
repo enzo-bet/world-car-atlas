@@ -14,17 +14,18 @@
   <section class="hero">
     <p class="kicker">Famous cars</p>
     <h1>Cars that <span class="grad">became stars</span></h1>
-    <p class="lead">Record breakers, racing legends and cars of the famous, plus the best-loved cars of film, TV, cartoons, books and video games. Each one has links to read more.</p>
+    <p class="lead">Record breakers, racing legends and cars of the famous, plus the best-loved cars from movies, TV series, animation, video games and books. Each one has links to read more.</p>
   </section>
   <div class="toolbar">
-    <div class="seg" id="fkind"><button type="button" data-k="" class="on">All</button><button type="button" data-k="real">Real cars</button><button type="button" data-k="fiction">Fictional &amp; screen cars</button></div>
-    <select id="fcat" aria-label="Category"><option value="">Every category</option></select>
+    <div class="seg" id="fkind"><button type="button" data-k="" class="on">All</button><button type="button" data-k="real">Real cars</button><button type="button" data-k="fiction">Cars from fiction</button></div>
+    <select id="fcat" aria-label="Section"><option value="">Every section</option></select>
     <select id="fsort" aria-label="Sort"><option value="y">Oldest first</option><option value="-y">Newest first</option><option value="n">A to Z</option></select>
-    <input id="fq" type="search" placeholder="Search cars, films, people…" aria-label="Search famous cars">
+    <input id="fq" type="search" placeholder="Search cars, films, games, people…" aria-label="Search famous cars">
   </div>
+  <nav class="fnav" id="fnav" aria-label="Sections"></nav>
   <p class="count" id="fcount"></p>
-  <div class="fgridc" id="fgrid"></div>
-  <p class="muted" style="font-size:12.5px;margin-top:22px">Photos are freely licensed pictures from Wikimedia Commons, loaded from each car's Wikipedia article (non-free film and TV stills are never used). Where there is no free photo, the site's own illustration is shown. Film, TV and game titles and characters belong to their owners; this page only describes them and links to more information.</p>
+  <div id="fsections"></div>
+  <p class="muted" style="font-size:12.5px;margin-top:22px">Photos are freely licensed pictures from Wikimedia Commons, taken from each car's Wikipedia article; non-free film and TV stills, posters, logos and title cards are never used. When a fictional car has no free photo of its own, the card shows the real car it is based on and says so. Film, TV, game and book titles and characters belong to their owners; this page only describes them and links to more information.</p>
 </main>
 <script src="data-makes.js"></script>
 <script src="data-famous.js"></script>
@@ -35,30 +36,45 @@
   "use strict";
   const { esc } = CA, $ = s => document.querySelector(s);
   const st = { k: "", cat: "", sort: "y", q: "" };
-  $("#fcat").innerHTML += Object.entries(FAMOUS_CATS).map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
+  // two big parts, each split into sections
+  const PARTS = [["real", "Real cars", "Cars that made history, broke records, won races or belonged to famous people.", ["history", "record", "racing", "people", "space"]],
+    ["fiction", "Cars from fiction", "Cars from movies, TV series, animation, video games and books.", ["film", "tv", "cartoon", "game", "book"]]];
+  const ICON = { history: "🏛️", record: "⏱️", racing: "🏁", people: "👤", space: "🚀", film: "🎬", tv: "📺", cartoon: "✏️", game: "🎮", book: "📚" };
+  $("#fcat").innerHTML += PARTS.map(([k, t, , cats]) => `<optgroup label="${t}">${cats.map(c => `<option value="${c}">${FAMOUS_CATS[c]}</option>`).join("")}</optgroup>`).join("");
+  $("#fnav").innerHTML = PARTS.map(([k, t, , cats]) => `<span class="fnav-g"><a class="fnav-p ${k}" href="#part-${k}">${t}</a>` + cats.map(c => `<a href="#sec-${c}">${ICON[c]} ${FAMOUS_CATS[c]}</a>`).join("") + `</span>`).join("");
   const wiki = t => "https://en.wikipedia.org/wiki/Special:Search?search=" + encodeURIComponent(t) + "&go=Go";
+  const note = f => f.pw ? (f.k === "real" ? `Photo: a related car, ${esc(f.pw.replace(/ \(.*\)$/, ""))}` : `Photo: a real ${esc(f.pw.replace(/ \(.*\)$/, ""))}, not the car from the story`) : "";
+  const card = f => `<article class="fcar ${f.k}" id="${f.id}">
+      <div class="fart">${CarArt.wiki(f.pw || f.w, "", f.id, { label: f.n })}<span class="fbadge">${f.k === "real" ? "Real" : "Fiction"}</span><span class="fyear">${f.y}</span>${f.pw ? `<span class="fnote">${note(f)}</span>` : ""}</div>
+      <div class="fbody">
+        <p class="fcat">${ICON[f.cat]} ${FAMOUS_CATS[f.cat]}</p>
+        <h3>${esc(f.n)}</h3>
+        <p class="fmeta"><b>${esc(f.car)}</b> · ${esc(f.from)}</p>
+        <p class="fabout">${esc(f.about)}</p>
+        <div class="flinks"><a href="${wiki(f.w)}" target="_blank" rel="noopener" title="Read on Wikipedia">📖 Wikipedia</a>${f.x.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener" title="${esc(t)}">🔗 ${esc(t.replace(/^IMDb: .*/, "IMDb"))}</a>`).join("")}<a href="https://www.youtube.com/results?search_query=${encodeURIComponent(f.n + " " + (f.k === "real" ? f.car : f.from))}" target="_blank" rel="noopener" title="Videos on YouTube">▶️ Videos</a></div>
+      </div>
+    </article>`;
   function render() {
-    let list = FAMOUS.filter(f => (!st.k || f.k === st.k) && (!st.cat || f.cat === st.cat) && (!st.q || [f.n, f.car, f.from, f.about].join(" ").toLowerCase().includes(st.q.toLowerCase())));
+    const list = FAMOUS.filter(f => (!st.k || f.k === st.k) && (!st.cat || f.cat === st.cat) && (!st.q || [f.n, f.car, f.from, f.about].join(" ").toLowerCase().includes(st.q.toLowerCase())));
     list.sort(st.sort === "n" ? (a, b) => a.n.localeCompare(b.n) : st.sort === "-y" ? (a, b) => b.y - a.y : (a, b) => a.y - b.y);
     const real = list.filter(f => f.k === "real").length;
-    $("#fcount").textContent = `${list.length} cars · ${real} real, ${list.length - real} fictional or from the screen`;
-    $("#fgrid").innerHTML = list.map(f => `<article class="fcar ${f.k}" id="${f.id}">
-      <div class="fart">${CarArt.wiki(f.pw || f.w, f.art[0], f.id, { hue: f.art[1], sat: f.art[2], light: f.art[3], label: f.n + " illustration" })}<span class="fbadge">${f.k === "real" ? "Real" : "Fictional"}</span></div>
-      <p class="kicker" style="margin:10px 0 2px">${FAMOUS_CATS[f.cat]} · ${f.y}</p>
-      <h3>${esc(f.n)}</h3>
-      <p class="fmeta"><b>${esc(f.car)}</b><br>${esc(f.from)}</p>${f.pw ? `<p class="photo-credit">The photo shows ${f.k === "real" ? "another" : "a real"} ${esc(f.pw.replace(/ \(.*\)$/, ""))}, ${f.k === "real" ? "not this exact car" : "not the car from the story"}.</p>` : ""}
-      <p>${esc(f.about)}</p>
-      <div class="rlinks"><a href="${wiki(f.w)}" target="_blank" rel="noopener">📖 Wikipedia ↗</a>${f.x.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">🔗 ${esc(t)} ↗</a>`).join("")}<a href="https://www.youtube.com/results?search_query=${encodeURIComponent(f.n + " " + (f.k === "real" ? f.car : f.from))}" target="_blank" rel="noopener">▶️ Videos ↗</a></div>
-    </article>`).join("") || `<p class="muted">No cars match. Try clearing the filters.</p>`;
-    CarArt.loadWiki($("#fgrid"));
+    $("#fcount").textContent = `${list.length} cars · ${real} real, ${list.length - real} from fiction`;
+    $("#fsections").innerHTML = PARTS.map(([k, title, intro, cats]) => {
+      const inPart = list.filter(f => f.k === k); if (!inPart.length) return "";
+      return `<section class="fpart ${k}" id="part-${k}"><header class="fpart-h"><span class="fpart-ic">${k === "real" ? "🏆" : "🎬"}</span><div><h2>${title}</h2><p>${intro}</p></div><b class="fpart-n">${inPart.length}<small>cars</small></b></header>` +
+        cats.map(c => { const items = inPart.filter(f => f.cat === c); return items.length ? `<div class="fsec" id="sec-${c}"><h3 class="fsec-h">${ICON[c]} ${FAMOUS_CATS[c]} <span>${items.length}</span></h3><div class="fgridc">${items.map(card).join("")}</div></div>` : ""; }).join("") + `</section>`;
+    }).join("") || `<p class="muted">No cars match. Try clearing the filters.</p>`;
+    CarArt.loadWiki($("#fsections")); if (typeof stick === "function") stick();
   }
   $("#fkind").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; st.k = b.dataset.k; $("#fkind").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); render(); });
   $("#fcat").addEventListener("change", e => { st.cat = e.target.value; render(); });
   $("#fsort").addEventListener("change", e => { st.sort = e.target.value; render(); });
   $("#fq").addEventListener("input", e => { st.q = e.target.value.trim(); render(); });
-  render();
-  if (location.hash) { const el = document.getElementById(location.hash.slice(1)); if (el) { el.scrollIntoView({ block: "center" }); el.classList.add("hl"); } }
+  // keep the section menu just under the site header, whatever its height
+  const stick = () => { const hd = document.querySelector("header.site"); $("#fnav").style.top = (hd ? hd.offsetHeight + 6 : 64) + "px"; document.querySelectorAll(".fpart, .fsec").forEach(s => s.style.scrollMarginTop = (hd ? hd.offsetHeight : 60) + $("#fnav").offsetHeight + 16 + "px"); };
+  window.addEventListener("resize", stick);
+  render(); stick();
+  if (location.hash) { const el = document.getElementById(location.hash.slice(1)); if (el) { el.scrollIntoView({ block: "start" }); if (el.classList.contains("fcar")) el.classList.add("hl"); } }
 })();
-</script>
-</body>
+</script></body>
 </html>

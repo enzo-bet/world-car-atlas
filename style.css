@@ -431,3 +431,67 @@ footer.site .legal { max-width: 1240px; margin: 22px auto 0; padding-top: 16px; 
   .hot .lbl { display: none; }
 }
 .fcar:not(:has(img.carph)) .photo-credit { display: none; }
+/* photo strip on the homepage (replaces the drawn road) */
+.road { height: auto; padding: 14px 0; background: linear-gradient(180deg, #121a28, #0d131e); }
+.road .lane { display: none; }
+.reel { overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+.reel-track { display: flex; gap: 14px; width: max-content; animation: reel 70s linear infinite; }
+.reel:hover .reel-track { animation-play-state: paused; }
+.reel-tile { flex: none; width: 200px; color: var(--text); text-decoration: none; font-size: 12.5px; font-weight: 600; }
+.reel-tile img.carph { aspect-ratio: 16 / 10; border-radius: 12px; }
+.reel-tile .nophoto { aspect-ratio: 16 / 10; }
+.reel-tile span { display: block; margin-top: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@keyframes reel { from { transform: translateX(0); } to { transform: translateX(calc(-50% - 7px)); } }
+@media (prefers-reduced-motion: reduce) { .reel-track { animation: none; } .reel { overflow-x: auto; } }
+/* no photo yet */
+.nophoto { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 100%; aspect-ratio: 16 / 9; border-radius: 10px; background: repeating-linear-gradient(135deg, #182131 0 10px, #1b2537 10px 20px); color: var(--muted); border: 1px dashed var(--border); }
+.nophoto b { font-size: 20px; opacity: .6; } .nophoto small { font-size: 11px; }
+.thumb .nophoto { width: 96px; aspect-ratio: 20 / 9; } .thumb .nophoto b { font-size: 14px; } .thumb .nophoto small { display: none; }
+.tl-art .nophoto small, .g-art .nophoto small { display: none; } .tl-art .nophoto b, .g-art .nophoto b { font-size: 13px; }
+.m-art:has(.nophoto) { display: none; }
+.wiki-in { display: block; }
+.fpart { margin-top: 28px; scroll-margin-top: 80px; }
+.fpart > h2 { font-size: 30px; margin-bottom: 2px; }
+.fsec { margin-top: 22px; scroll-margin-top: 80px; }
+.fsec-h { font-size: 20px; margin: 0 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border-soft); }
+.fsec-h span { color: var(--accent2); font: 600 14px var(--sans); margin-left: 6px; }
+#fnav b { color: var(--text); }
+/* famous cars, polished */
+.fnav { position: sticky; top: 58px; z-index: 20; display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 10px 14px; margin: 0 0 8px; background: rgba(11,15,23,.88); backdrop-filter: blur(10px); border: 1px solid var(--border-soft); border-radius: 14px; }
+.fnav-g { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.fnav a { font-size: 12.5px; color: var(--muted); text-decoration: none; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border-soft); background: var(--surface); white-space: nowrap; }
+.fnav a:hover { color: var(--text); border-color: var(--accent); }
+.fnav a.fnav-p { font-weight: 700; color: #0b0f17; border: 0; }
+.fnav a.fnav-p.real { background: linear-gradient(90deg, #46e08a, #a6f0c6); } .fnav a.fnav-p.fiction { background: linear-gradient(90deg, #a77bff, #d6c2ff); }
+.fpart { margin-top: 34px; }
+.fpart-h { display: flex; align-items: center; gap: 16px; padding: 20px 22px; border-radius: 20px; margin-bottom: 6px; border: 1px solid var(--border-soft);
+  background: radial-gradient(circle at 0 0, rgba(70,224,138,.22), transparent 55%), linear-gradient(135deg, #142235, #0e1522); }
+.fpart.fiction .fpart-h { background: radial-gradient(circle at 0 0, rgba(167,123,255,.28), transparent 55%), linear-gradient(135deg, #1d1630, #0f0e1c); }
+.fpart-h h2 { margin: 0; font-size: clamp(24px, 3.4vw, 34px); } .fpart-h p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+.fpart-ic { font-size: 38px; width: 64px; height: 64px; display: grid; place-items: center; border-radius: 18px; background: rgba(255,255,255,.06); flex: none; }
+.fpart-n { margin-left: auto; font-family: var(--display); font-size: 34px; color: var(--accent2); text-align: center; line-height: 1; } .fpart-n small { display: block; font: 600 11px var(--sans); color: var(--muted); }
+.fsec-h { display: flex; align-items: center; gap: 8px; font-size: 21px; border-bottom: 0; padding: 0; margin: 26px 0 14px; }
+.fsec-h::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--border), transparent); margin-left: 8px; }
+.fgridc { grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 18px; }
+.fcar { padding: 0; overflow: hidden; border-radius: 18px; transition: transform .18s, box-shadow .18s, border-color .18s; }
+.fcar:hover { transform: translateY(-4px); box-shadow: 0 18px 40px rgba(0,0,0,.4); border-color: var(--border); }
+.fcar .fart { padding: 0; border-radius: 0; background: #121a28; aspect-ratio: 16 / 10; overflow: hidden; }
+.fcar .fart img.carph, .fcar .fart .nophoto { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; transition: transform .4s; }
+.fcar:hover .fart img.carph { transform: scale(1.05); }
+.fcar .fart::after { content: ""; position: absolute; inset: 55% 0 0; background: linear-gradient(180deg, transparent, rgba(8,11,18,.85)); pointer-events: none; }
+.fbadge { top: 10px; left: 10px; right: auto; z-index: 2; backdrop-filter: blur(6px); background: rgba(10,30,20,.65); }
+.fcar.fiction .fbadge { background: rgba(30,18,50,.65); }
+.fyear { position: absolute; z-index: 2; right: 10px; top: 10px; font: 700 12px var(--sans); color: #fff; background: rgba(0,0,0,.55); padding: 3px 9px; border-radius: 999px; backdrop-filter: blur(6px); }
+.fnote { position: absolute; z-index: 2; left: 10px; right: 10px; bottom: 8px; font-size: 11px; color: rgba(255,255,255,.85); line-height: 1.3; }
+.fbody { padding: 14px 16px 16px; display: flex; flex-direction: column; flex: 1; }
+.fcat { margin: 0; font: 700 11.5px var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+.fcar.fiction .fcat { color: #c39bff; }
+.fcar h3 { font-size: 20px; margin: 4px 0 6px; }
+.fcar .fmeta { margin: 0; font-size: 12.5px; } .fcar .fmeta b { font-weight: 600; }
+.fabout { margin: 10px 0 0; font-size: 13.5px; line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.fcar:hover .fabout { -webkit-line-clamp: unset; }
+.flinks { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 14px; }
+.flinks a { font-size: 12px; padding: 5px 10px; border-radius: 999px; text-decoration: none; color: var(--text); background: var(--bg2); border: 1px solid var(--border); }
+.flinks a:hover { border-color: var(--accent); color: var(--accent2); }
+.fcar.fiction .flinks a:hover { border-color: #a77bff; color: #d6c2ff; }
+@media (max-width: 600px) { .fnav { position: static; } .fpart-n { display: none; } }
