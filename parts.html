@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Car Parts Guide · World Car Atlas</title>
+<meta name="description" content="How a car works: engine, brakes, suspension, electrics and electric-car parts explained simply, with service life and warning signs.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="parts">
+<main>
+  <section class="hero">
+    <p class="kicker">How cars work</p>
+    <h1>Car parts guide</h1>
+    <p class="lead">What each part does, how long it usually lasts, and the signs that it needs attention. Click a part of the car or pick a system below.</p>
+  </section>
+  <div class="parts-layout">
+    <div class="diagram">
+      <svg id="car" viewBox="0 0 800 300" role="img" aria-label="Side view of a car with clickable systems">
+        <defs><linearGradient id="cb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a3550"/><stop offset="1" stop-color="#1a2234"/></linearGradient></defs>
+        <ellipse cx="400" cy="272" rx="350" ry="12" fill="#000" opacity=".35"/>
+        <path d="M40 200 Q36 150 80 142 L210 124 Q270 62 380 58 Q500 56 570 116 L700 136 Q760 146 762 196 L760 226 Q758 240 742 240 L60 240 Q42 240 40 224 Z" fill="url(#cb)" stroke="#3d4b6b" stroke-width="3"/>
+        <path d="M236 126 Q286 78 372 74 L372 126 Z M392 74 Q490 74 548 120 L392 124 Z" fill="#7cc4ec" opacity=".28" stroke="#3d4b6b" stroke-width="2"/>
+        <rect x="300" y="196" width="250" height="30" rx="6" fill="#46e08a" opacity=".12" stroke="#46e08a" stroke-opacity=".35" stroke-dasharray="5 4"/>
+        <circle cx="170" cy="236" r="40" fill="#11151e" stroke="#000" stroke-width="3"/><circle cx="170" cy="236" r="18" fill="#56607a"/>
+        <circle cx="630" cy="236" r="40" fill="#11151e" stroke="#000" stroke-width="3"/><circle cx="630" cy="236" r="18" fill="#56607a"/>
+        <g id="hots"></g>
+      </svg>
+    </div>
+    <div class="toolbar">
+      <input id="q" type="search" placeholder="Search parts, e.g. brakes, battery, noise…" aria-label="Search parts">
+    </div>
+    <div class="systems" id="systems"></div>
+    <div id="plist"></div>
+  </div>
+  <p class="muted" style="margin-top:28px;font-size:13px">Service lives are rough guides for typical cars. Always follow your car's owner's manual and ask a qualified mechanic about safety problems, especially brakes, steering and tyres.</p>
+</main>
+<script src="data-makes.js"></script>
+<script src="data-parts.js"></script>
+<script src="common.js"></script>
+<script src="parts.js"></script>
+</body>
+</html>

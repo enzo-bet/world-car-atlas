@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 72" role="img" aria-label="World Car Atlas logo: a smiling car">
+  <defs>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9a5c"/><stop offset="1" stop-color="#e2531f"/></linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cfefff"/><stop offset="1" stop-color="#7cc4ec"/></linearGradient>
+  </defs>
+  <ellipse cx="60" cy="64" rx="48" ry="5" fill="#000" fill-opacity=".25"/>
+  <path d="M14 46 Q12 34 24 32 L38 30 Q46 14 64 14 Q82 14 92 30 L104 33 Q112 35 110 46 L108 52 Q107 56 102 56 L18 56 Q14 56 14 52 Z" fill="url(#body)" stroke="#8a2a08" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M43 31 Q49 19 62 19 L62 31 Z" fill="url(#glass)" stroke="#8a2a08" stroke-width="2"/>
+  <path d="M67 19 Q80 19 87 31 L67 31 Z" fill="url(#glass)" stroke="#8a2a08" stroke-width="2"/>
+  <path d="M22 37 Q30 34 38 35" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- face -->
+  <circle cx="48" cy="40" r="3" fill="#2a0e04"/><circle cx="72" cy="40" r="3" fill="#2a0e04"/>
+  <circle cx="49" cy="39" r="1" fill="#fff"/><circle cx="73" cy="39" r="1" fill="#fff"/>
+  <path d="M52 46 Q60 52 68 46" fill="none" stroke="#2a0e04" stroke-width="2.4" stroke-linecap="round"/>
+  <rect x="103" y="38" width="6" height="5" rx="1.5" fill="#fff2b0" stroke="#8a2a08" stroke-width="1.2"/>
+  <!-- wheels -->
+  <circle cx="34" cy="56" r="10" fill="#22252d" stroke="#000" stroke-width="2"/><circle cx="34" cy="56" r="4.2" fill="#b8bfcc"/>
+  <circle cx="88" cy="56" r="10" fill="#22252d" stroke="#000" stroke-width="2"/><circle cx="88" cy="56" r="4.2" fill="#b8bfcc"/>
+</svg>

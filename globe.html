@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Car Makers Globe · World Car Atlas</title>
+<meta name="description" content="A spinning globe of car makers by country. Move through time to see which brands were building cars in any year.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="globe">
+<main>
+  <section class="hero">
+    <p class="kicker">Explore</p>
+    <h1>Car makers around the world</h1>
+    <p class="lead">Drag to spin the globe and click a country to see its car brands. Move the year slider to travel through time: brighter countries had more brands building cars that year.</p>
+  </section>
+  <div class="globe-wrap">
+    <div class="globe-box"><canvas id="globe" aria-label="Globe of car-making countries"></canvas><div class="tip" id="tip" hidden></div></div>
+    <aside class="year-box">
+      <p class="kicker" style="margin:0">Year</p>
+      <div class="yr" id="yr">2026</div>
+      <input id="year" type="range" min="1890" max="2026" step="1" aria-label="Year">
+      <div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="sysbtn" id="play" style="--c:var(--accent)">▶ Play history</button><button type="button" class="sysbtn" id="today" style="--c:var(--accent)">Today</button></div>
+      <div class="legend"><span>Fewer brands</span><div class="ramp"></div><span>More</span></div>
+      <p class="muted" style="font-size:13px;margin:12px 0 0" id="sum"></p>
+      <div class="side-list" id="rank"></div>
+    </aside>
+  </div>
+</main>
+<div id="modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="g-title"><div class="panel" style="width:min(560px,100%)"><button type="button" class="close" aria-label="Close">×</button><div id="g-body"></div></div></div>
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script src="data-makes.js"></script>
+<script src="common.js"></script>
+<script src="globe.js"></script>
+</body>
+</html>

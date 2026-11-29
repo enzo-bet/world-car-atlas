@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>World Car Atlas · Car makes, models and parts</title>
+<meta name="description" content="A free catalogue of car makes and models from around the world: history, countries, famous models and how cars work.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="catalogue">
+<main>
+  <section class="hero">
+    <p class="kicker">Explore</p>
+    <h1>Every car has a story</h1>
+    <p class="lead">Browse car makers from around the world, from the first mass-produced cars to today's electric hypercars. Open a make to see its history and the timeline of its famous models.</p>
+    <div class="stats"><div><b id="n-makes">0</b><span>makes</span></div><div><b id="n-models">0</b><span>models</span></div><div><b id="n-countries">0</b><span>countries</span></div><div><b id="n-oldest">0</b><span>oldest brand</span></div></div>
+  </section>
+
+  <div class="toolbar">
+    <div class="seg" id="view"><button type="button" data-v="makes" class="on">Makes</button><button type="button" data-v="models">Models</button></div>
+    <input id="q" type="search" placeholder="Search makes, models, countries…" aria-label="Search">
+    <select id="region" aria-label="Region"><option value="">All regions</option></select>
+    <select id="country" aria-label="Country"><option value="">All countries</option></select>
+    <select id="tag" aria-label="Type"><option value="">All types</option></select>
+    <select id="status" aria-label="Status"><option value="">Active and defunct</option><option value="active">Still making cars</option><option value="gone">No longer made</option></select>
+    <select id="sort" aria-label="Sort"><option value="name">Sort: A to Z</option><option value="old">Sort: oldest first</option><option value="new">Sort: newest first</option><option value="country">Sort: by country</option></select>
+  </div>
+  <p class="count" id="count"></p>
+  <div id="results"></div>
+</main>
+
+<div id="modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="m-title"><div class="panel"><button type="button" class="close" aria-label="Close">×</button><div id="m-body"></div></div></div>
+
+<script src="data-makes.js"></script>
+<script src="common.js"></script>
+<script src="catalogue.js"></script>
+</body>
+</html>
