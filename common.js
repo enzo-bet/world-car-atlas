@@ -14,7 +14,7 @@
 
   // header and footer
   const page = document.body.dataset.page;
-  const links = [["index.html", "catalogue", "Catalogue"], ["index.html?view=models", "models", "Models"], ["globe.html", "globe", "Globe"], ["parts.html", "parts", "Parts"], ["history.html", "history", "History"], ["about.html", "about", "About"]];
+  const links = [["index.html", "catalogue", "Catalogue"], ["index.html?view=models", "models", "Models"], ["globe.html", "globe", "Globe"], ["compare.html", "compare", "Compare & race"], ["parts.html", "parts", "Parts"], ["history.html", "history", "History"], ["about.html", "about", "About"]];
   document.body.insertAdjacentHTML("afterbegin", `<header class="site"><a class="logo" href="index.html"><img src="logo.svg" alt="" width="54" height="32"> WORLD CAR <b>ATLAS</b></a>
     <nav>${links.map(([h, k, t]) => `<a class="nav-link${k === page ? " on" : ""}" href="${h}">${t}</a>`).join("")}</nav></header>`);
   document.body.insertAdjacentHTML("beforeend", `<footer class="site"><div class="fgrid">

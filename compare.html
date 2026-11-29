@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compare &amp; Race · World Car Atlas</title>
+<meta name="description" content="Compare cars by performance, endurance and running costs, then watch them race each other around a track.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="compare">
+<main>
+  <section class="hero">
+    <p class="kicker">Compare &amp; race</p>
+    <h1>Which car <span class="grad">wins?</span></h1>
+    <p class="lead">Pick up to four cars to compare their performance, endurance and running costs, then line them up on the track and watch them race.</p>
+    <nav class="chips secnav"><a class="chip" href="#compare">Compare</a><a class="chip" href="#race">Race track</a><a class="chip" href="#rank">Rankings</a></nav>
+  </section>
+
+  <section id="compare" class="psec" style="margin-top:0">
+    <div class="slots" id="slots"></div>
+    <div class="costset"><span class="muted">Running-cost settings:</span>
+      <label>Fuel <input id="pFuel" type="number" step="0.05" min="0" value="1.60"> $/litre</label>
+      <label>Electricity <input id="pElec" type="number" step="0.01" min="0" value="0.25"> $/kWh</label>
+      <label>Driving <input id="kmYear" type="number" step="1000" min="0" value="15000"> km/year</label></div>
+    <div id="cmp"></div>
+    <p class="muted" style="font-size:12.5px">One typical version of each car; figures are approximate and vary by market and year. Prices are when new, in their launch year, not adjusted for inflation. Durability scores are a rough guide based on reputation, not a guarantee. The 5-year cost is a simple estimate: energy plus about 45% loss of value.</p>
+  </section>
+
+  <section id="race" class="psec">
+    <h2>Race track</h2>
+    <p class="muted">Each car's speed comes from its acceleration, top speed, weight and grip: powerful cars win the straights, light and grippy cars win the corners.</p>
+    <div class="racebar">
+      <div class="seg" id="trackSel"><button type="button" data-t="circuit" class="on">Circuit</button><button type="button" data-t="oval">Oval</button><button type="button" data-t="drag">Drag strip (400 m)</button></div>
+      <label class="muted">Laps <select id="laps"><option>1</option><option selected>2</option><option>3</option><option>5</option></select></label>
+      <label class="muted">Speed <select id="tspeed"><option value="1">Real time</option><option value="3" selected>3×</option><option value="6">6×</option><option value="12">12×</option></select></label>
+      <button type="button" class="sysbtn go" id="go" style="--c:var(--good)">▶ Start race</button>
+      <button type="button" class="sysbtn" id="reset" style="--c:var(--accent)">↺ Reset</button>
+    </div>
+    <div class="racewrap">
+      <div class="trackbox"><canvas id="track" aria-label="Race track"></canvas><div class="lights" id="lights" hidden><i></i><i></i><i></i></div></div>
+      <aside class="board"><h3>Leaderboard</h3><ol id="board"></ol><p class="muted" id="raceinfo" style="font-size:12.5px"></p></aside>
+    </div>
+  </section>
+
+  <section id="rank" class="psec">
+    <h2>Rankings</h2>
+    <p class="muted">All <span id="nspecs"></span> cars with full specs. Click a heading to sort; click a car to add it to the comparison.</p>
+    <div class="tablewrap" style="max-height:560px;overflow:auto"><table id="rtable"></table></div>
+  </section>
+</main>
+<script src="data-makes.js"></script>
+<script src="data-specs.js"></script>
+<script src="common.js"></script>
+<script src="illustrate.js"></script>
+<script src="compare.js"></script>
+</body>
+</html>
