@@ -82,3 +82,71 @@ const PARTS = [
   { s: "ev", n: "Regenerative braking", what: "When you lift off or brake, the motor works as a generator and puts energy back into the battery.", life: "Not a wearing part; it helps brake pads last much longer.", signs: "Less 'engine braking' feel when the battery is full or cold." },
   { s: "ev", n: "Charging port", what: "Where the cable plugs in. Common types are CCS, NACS (Tesla), CHAdeMO and the Chinese GB/T.", life: "Long-lived; keep it clean and dry.", signs: "Cable won't lock, charging stops early." }
 ];
+
+// ===== EXTRA SECTIONS FOR THE PARTS PAGE =====
+// [task, how often (typical), why]
+const MAINTENANCE = [
+  ["Check tyre pressures", "Every month and before long trips", "Wrong pressure wears tyres, wastes fuel and hurts grip."],
+  ["Check oil level", "Every month, or every other fuel stop", "Low oil can wreck an engine quickly."],
+  ["Check lights and wipers", "Every month", "You need to see and be seen."],
+  ["Top up screen wash and coolant", "Every month", "Keep both at the marks on their tanks (check coolant only when the engine is cold)."],
+  ["Change engine oil and filter", "Every 10,000 to 30,000 km or yearly", "Fresh oil protects moving parts."],
+  ["Replace air filter", "Every 20,000 to 40,000 km", "A clean filter helps power and economy."],
+  ["Replace cabin (pollen) filter", "Every year or 20,000 km", "Cleaner air inside and better demisting."],
+  ["Rotate tyres", "Every 10,000 km or so", "Helps all four tyres wear evenly."],
+  ["Change brake fluid", "Every 2 years", "Old fluid absorbs water and can boil under hard braking."],
+  ["Replace wiper blades", "Every year", "Rubber hardens and streaks."],
+  ["Replace spark plugs", "Every 30,000 to 100,000 km", "Worn plugs cause misfires and waste fuel."],
+  ["Replace timing belt", "Every 60,000 to 160,000 km or as the manual says", "A snapped belt can destroy some engines."],
+  ["Replace coolant", "Every 2 to 10 years by type", "Stops rust and freezing."],
+  ["Test or replace 12-volt battery", "Test yearly after 3 years old", "Batteries often fail on the first cold morning."]
+];
+// [light, colour (red, amber, green, blue), meaning, what to do]
+const WARNING_LIGHTS = [
+  ["Oil pressure (oil can)", "red", "Oil pressure is too low.", "Stop safely and switch off the engine. Check the oil level; do not drive until fixed."],
+  ["Engine temperature (thermometer)", "red", "The engine is overheating.", "Stop safely, switch off and let it cool. Never open a hot radiator cap."],
+  ["Battery / charging", "red", "The battery is not being charged.", "Switch off extras and drive to a garage soon; the car may stop when the battery runs flat."],
+  ["Brake system (!)", "red", "Parking brake is on, brake fluid is low or there is a brake fault.", "Release the parking brake. If it stays on, stop and get help."],
+  ["Airbag / SRS", "red", "The airbag system has a fault and may not work in a crash.", "Have it checked as soon as possible."],
+  ["Seatbelt reminder", "red", "Someone is not wearing a seatbelt.", "Buckle up."],
+  ["Check engine (engine outline)", "amber", "The engine computer found a fault. Flashing means a serious misfire.", "If flashing, slow down and get it checked now. If steady, book a check soon."],
+  ["ABS", "amber", "Anti-lock brakes are off. Normal brakes still work.", "Drive carefully and get it checked."],
+  ["Tyre pressure (TPMS)", "amber", "One or more tyres are low.", "Check and inflate the tyres at the next chance."],
+  ["Traction / stability control", "amber", "Flashing: the system is working on a slippery road. Steady: it is off or faulty.", "Slow down on slippery roads; get it checked if it stays on."],
+  ["Glow plug (coil)", "amber", "Diesel engines: plugs are heating before start-up.", "Wait until it goes out, then start."],
+  ["Particulate filter (DPF)", "amber", "The soot filter is getting full.", "Drive at steady speed on a faster road for 15 to 20 minutes, or see a garage."],
+  ["Low fuel", "amber", "Fuel is running low.", "Fill up soon; running dry can harm the fuel pump."],
+  ["Ready / EV ready", "green", "An electric or hybrid car is on and ready to drive, even if silent.", "Nothing; take care, the car moves silently."],
+  ["Main beam", "blue", "High-beam headlights are on.", "Dip them for oncoming traffic."]
+];
+// [term, meaning]
+const GLOSSARY = [
+  ["Horsepower (hp) / kilowatt (kW)", "How much power an engine or motor makes. 1 kW is about 1.34 hp."],
+  ["Torque (Nm)", "Turning force, which you feel as pulling power when you accelerate."],
+  ["RPM", "Revolutions per minute: how fast the engine is turning."],
+  ["Displacement (cc / litres)", "The total volume of an engine's cylinders. A 2.0-litre engine has 2,000 cc."],
+  ["FWD / RWD / AWD / 4WD", "Front-, rear-, all- or four-wheel drive: which wheels are powered."],
+  ["Manual / automatic / DCT / CVT", "Gearbox types: you change gear, it changes for you, a dual-clutch automatic, or a continuously variable belt with no fixed gears."],
+  ["Hybrid / plug-in hybrid (PHEV)", "A car with both an engine and an electric motor. A plug-in hybrid has a bigger battery you can charge from a socket."],
+  ["BEV", "Battery-electric vehicle: runs only on electricity."],
+  ["kWh", "Kilowatt-hour, the unit of battery size. More kWh usually means more range."],
+  ["Regenerative braking", "Using the electric motor as a generator to slow down and recharge the battery."],
+  ["Turbocharger / supercharger", "Pumps that push extra air into the engine for more power. A turbo is driven by exhaust gas, a supercharger by a belt."],
+  ["OBD-II", "The standard diagnostic socket under the dashboard, used to read fault codes."],
+  ["Unibody / body-on-frame", "A car body that is its own frame, or a body bolted on a separate ladder frame (common on trucks)."],
+  ["Kerb weight", "How much the car weighs empty, with fluids but no people or luggage."],
+  ["Drag coefficient (Cd)", "How easily a car slips through the air. Lower is better for speed and economy."],
+  ["ADAS", "Advanced driver-assistance systems, such as automatic emergency braking and lane-keeping."]
+];
+// [name, url, what it is]
+const USEFUL_LINKS = [
+  ["NHTSA recalls (USA)", "https://www.nhtsa.gov/recalls", "Check a vehicle for open safety recalls by its VIN."],
+  ["Check MOT history (UK)", "https://www.gov.uk/check-mot-history", "See the test results and mileage of any UK car."],
+  ["Euro NCAP", "https://www.euroncap.com/", "Crash-test safety ratings for cars sold in Europe."],
+  ["IIHS", "https://www.iihs.org/ratings", "US Insurance Institute for Highway Safety crash ratings."],
+  ["ANCAP", "https://www.ancap.com.au/", "Crash-test ratings for Australia and New Zealand."],
+  ["FuelEconomy.gov", "https://www.fueleconomy.gov/", "Official US fuel economy and electric range figures."],
+  ["EV Database", "https://ev-database.org/", "Real-world range and charging data for electric cars."],
+  ["Wikipedia: Automobile", "https://en.wikipedia.org/wiki/Car", "A long, well-sourced history of the car."],
+  ["Wikipedia: Automotive engineering", "https://en.wikipedia.org/wiki/Automotive_engineering", "How cars are designed and built."]
+];

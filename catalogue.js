@@ -30,10 +30,30 @@
   $("#region").innerHTML += [...new Set(used.map(c => COUNTRIES[c][2]))].sort().map(r => `<option>${r}</option>`).join("");
   $("#country").innerHTML += used.map(c => `<option value="${c}">${country(c)} (${MAKES.filter(m => m.c === c).length})</option>`).join("");
   $("#tag").innerHTML += Object.entries(TAGS).map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
-  $("#q").value = st.q; $("#country").value = st.country; $("#tag").value = st.tag;
+  st.year = params.get("year") || "";
+  for (let y = NOW; y >= 1890; y--) $("#year").insertAdjacentHTML("beforeend", `<option value="${y}">On sale in ${y}</option>`);
+  $("#q").value = st.q; $("#country").value = st.country; $("#tag").value = st.tag; $("#year").value = st.year;
+  const inYear = (a, b) => { if (!st.year) return true; const y = +st.year; return !!a && a <= y && (b || NOW) >= y; };
+
+  // versions: entries in the full list whose name contains this model's name
+  const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  function versionsFor(make, name) {
+    if (!window.ALL_MODELS) return [];
+    const bases = name.split(" / ").map(s => s.replace(/\(.*?\)/g, "").replace(/['‘’]/g, "").trim()).filter(s => s.length > 0);
+    const res = bases.map(b => new RegExp("(^|[\\s-])" + reEsc(b) + "($|[\\s(/-])", "i"));
+    return (ALL_MODELS[make.id] || []).filter(x => res.some(r => r.test(x[0].replace(/['‘’]/g, "")))).sort((a, b) => (a[2] || 9999) - (b[2] || 9999) || a[0].localeCompare(b[0]));
+  }
+  function versionsHtml(make, name, list, pickYear) {
+    const years = [...new Set(list.map(x => x[2]).filter(Boolean))];
+    const decades = [...new Set(years.map(y => Math.floor(y / 10) * 10))].sort((a, b) => a - b);
+    const shown = list.filter(x => !pickYear || (pickYear === "?" ? !x[2] : x[2] && Math.floor(x[2] / 10) * 10 === +pickYear));
+    return `<div class="vbox"><div class="vhead"><b>${list.length} ${list.length === 1 ? "version" : "versions"} of the ${esc(make.n)} ${esc(name)}</b>
+      <label>Show <select class="vsel"><option value="">All years</option>${decades.map(d => `<option value="${d}"${String(d) === pickYear ? " selected" : ""}>${d}s</option>`).join("")}${list.some(x => !x[2]) ? `<option value="?"${pickYear === "?" ? " selected" : ""}>Year not recorded</option>` : ""}</select></label></div>
+      <div class="vgrid">${shown.map(x => `<a class="vcard" href="${wdLink(x[1])}" target="_blank" rel="noopener">${CarArt.model(make, x[0], name, x[2])}<b>${esc(x[0])}</b><small>${yr(x[2], x[3]) || "year not recorded"}</small></a>`).join("") || '<p class="muted">None in this period.</p>'}</div></div>`;
+  }
 
   const makeOk = m => (!st.region || COUNTRIES[m.c][2] === st.region) && (!st.country || m.c === st.country) && (!st.tag || m.t.includes(st.tag)) &&
-    (!st.status || (st.status === "active" ? !m.d : !!m.d));
+    (!st.status || (st.status === "active" ? !m.d : !!m.d)) && (st.view !== "makes" || inYear(m.f, m.d));
   const hit = s => s.toLowerCase().includes(st.q.toLowerCase());
 
   function render() {
@@ -50,7 +70,7 @@
   function renderEvery() {
     const ql = st.q.toLowerCase();
     let list = [];
-    MAKES.forEach(m => { if (!makeOk(m)) return; (ALL_MODELS[m.id] || []).forEach(x => { if (!ql || (x[0] + " " + m.n + " " + country(m.c)).toLowerCase().includes(ql)) list.push({ make: m, x }); }); });
+    MAKES.forEach(m => { if (!makeOk(m)) return; (ALL_MODELS[m.id] || []).forEach(x => { if (!inYear(x[2], x[3])) return; if (!ql || (x[0] + " " + m.n + " " + country(m.c)).toLowerCase().includes(ql)) list.push({ make: m, x }); }); });
     list.sort(st.sort === "old" ? (a, b) => (a.x[2] || 9999) - (b.x[2] || 9999) : st.sort === "new" ? (a, b) => (b.x[2] || 0) - (a.x[2] || 0) : st.sort === "country" ? (a, b) => country(a.make.c).localeCompare(country(b.make.c)) || a.x[0].localeCompare(b.x[0]) : (a, b) => a.x[0].localeCompare(b.x[0]));
     const shown = list.slice(0, st.limit);
     $("#count").textContent = `${list.length.toLocaleString("en")} of ${allCount().toLocaleString("en")} models on record` + (list.length > shown.length ? `, showing the first ${shown.length.toLocaleString("en")}` : "");
@@ -75,13 +95,14 @@
   }
 
   function renderModels() {
-    let list = models.filter(x => makeOk(x.make) && (!st.q || hit([x.n, x.make.n, x.body, country(x.make.c)].join(" "))));
+    if (!window.ALL_MODELS) loadAll().then(() => { if (st.view === "models" && st.scope === "famous") renderModels(); });
+    let list = models.filter(x => makeOk(x.make) && inYear(x.from, x.to) && (!st.q || hit([x.n, x.make.n, x.body, country(x.make.c)].join(" "))));
     list.sort(st.sort === "old" ? (a, b) => a.from - b.from : st.sort === "new" ? (a, b) => b.from - a.from : st.sort === "country" ? (a, b) => country(a.make.c).localeCompare(country(b.make.c)) || a.make.n.localeCompare(b.make.n) : (a, b) => (a.make.n + a.n).localeCompare(b.make.n + b.n));
     const min = 1900, span = NOW - min;
     $("#count").textContent = `${list.length} ${list.length === 1 ? "model" : "models"}`;
-    $("#results").innerHTML = list.length ? `<div class="tablewrap"><table><thead><tr><th></th><th>Model</th><th>Make</th><th>Country</th><th>Body</th><th>Years made</th><th class="barcell">On sale</th></tr></thead><tbody>${list.map(x => {
-      const a = Math.max(x.from, min), b = x.to || NOW;
-      return `<tr><td class="thumb">${CarArt.model(x.make, x.n, x.body, x.from)}</td><td><strong>${esc(x.n)}</strong></td><td><a class="mk" href="#make=${x.make.id}">${esc(x.make.n)}</a></td><td>${esc(country(x.make.c))}</td><td>${esc(x.body)}</td><td>${years(x.from, x.to)}</td>
+    $("#results").innerHTML = list.length ? `<div class="tablewrap"><table><thead><tr><th></th><th>Model</th><th>Make</th><th>Country</th><th>Body</th><th>Years made</th><th class="barcell">On sale</th></tr></thead><tbody>${list.map((x, i) => {
+      const a = Math.max(x.from, min), b = x.to || NOW, nv = versionsFor(x.make, x.n).length;
+      return `<tr><td class="thumb">${CarArt.model(x.make, x.n, x.body, x.from)}</td><td><strong>${esc(x.n)}</strong>${nv ? `<br><button type="button" class="vbtn" data-make="${x.make.id}" data-name="${esc(x.n)}" aria-expanded="false">Versions (${nv}) ▾</button>` : ""}</td><td><a class="mk" href="#make=${x.make.id}">${esc(x.make.n)}</a></td><td>${esc(country(x.make.c))}</td><td>${esc(x.body)}</td><td>${years(x.from, x.to)}</td>
         <td class="barcell"><div style="position:relative;height:6px"><div class="bar" style="position:absolute;left:${(a - min) / span * 100}%;width:${Math.max(1, (b - a) / span * 100)}%"></div></div></td></tr>`;
     }).join("")}</tbody></table></div>` : `<p class="muted">Nothing matches. Try a different word or clear the filters.</p>`;
   }
@@ -120,17 +141,30 @@
   function closeMake() { modal.hidden = true; document.body.classList.remove("modal-open"); if (location.hash.startsWith("#make=")) history.replaceState(null, "", location.pathname + location.search); }
   modal.addEventListener("click", e => { if (e.target === modal || e.target.closest(".close")) closeMake(); });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !modal.hidden) closeMake(); });
-  $("#results").addEventListener("click", e => { const b = e.target.closest(".make"); if (b) location.hash = "make=" + b.dataset.id; });
+  $("#results").addEventListener("click", e => {
+    const b = e.target.closest(".make"); if (b) { location.hash = "make=" + b.dataset.id; return; }
+    const v = e.target.closest(".vbtn"); if (!v) return;
+    const tr = v.closest("tr"), open = tr.nextElementSibling && tr.nextElementSibling.classList.contains("vrow");
+    if (open) { tr.nextElementSibling.remove(); v.setAttribute("aria-expanded", "false"); v.textContent = v.textContent.replace("▴", "▾"); return; }
+    const make = byId[v.dataset.make], name = v.dataset.name, list = versionsFor(make, name);
+    tr.insertAdjacentHTML("afterend", `<tr class="vrow"><td colspan="7">${versionsHtml(make, name, list, "")}</td></tr>`);
+    v.setAttribute("aria-expanded", "true"); v.textContent = v.textContent.replace("▾", "▴");
+  });
+  $("#results").addEventListener("change", e => {
+    const s = e.target.closest(".vsel"); if (!s) return;
+    const row = s.closest("tr.vrow"), v = row.previousElementSibling.querySelector(".vbtn"), make = byId[v.dataset.make];
+    row.firstElementChild.innerHTML = versionsHtml(make, v.dataset.name, versionsFor(make, v.dataset.name), s.value);
+  });
   function fromHash() { const h = location.hash.match(/^#make=([\w-]+)/); if (h) openMake(h[1]); else if (!modal.hidden) closeMake(); }
   window.addEventListener("hashchange", fromHash);
 
   // controls
   function syncUrl() {
-    const p = new URLSearchParams(); if (st.view === "models") p.set("view", "models"); if (st.view === "models" && st.scope === "all") p.set("scope", "all"); if (st.q) p.set("q", st.q); if (st.country) p.set("country", st.country); if (st.tag) p.set("tag", st.tag);
+    const p = new URLSearchParams(); if (st.view === "models") p.set("view", "models"); if (st.view === "models" && st.scope === "all") p.set("scope", "all"); if (st.q) p.set("q", st.q); if (st.country) p.set("country", st.country); if (st.tag) p.set("tag", st.tag); if (st.year) p.set("year", st.year);
     history.replaceState(null, "", location.pathname + (p.toString() ? "?" + p : "") + location.hash);
   }
   $("#view").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; st.view = b.dataset.v; syncUrl(); render(); });
   $("#q").addEventListener("input", e => { st.q = e.target.value.trim(); syncUrl(); render(); });
-  ["region", "country", "tag", "status", "sort", "scope"].forEach(k => $("#" + k).addEventListener("change", e => { st[k] = e.target.value; st.limit = 300; syncUrl(); render(); }));
+  ["region", "country", "tag", "status", "sort", "scope", "year"].forEach(k => $("#" + k).addEventListener("change", e => { st[k] = e.target.value; st.limit = 300; syncUrl(); render(); }));
   render(); fromHash();
 })();

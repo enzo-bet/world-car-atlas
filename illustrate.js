@@ -26,13 +26,48 @@
     tyre: "fill:#1b1e26;stroke:#000;stroke-width:1.6", hub: "fill:#b3bccb", sh: "fill:#000;opacity:.28", hl: "fill:#fff3b8",
     cl: "fill:none;stroke:var(--e);stroke-width:2;stroke-linecap:round", seat: "fill:var(--e)", fender: "fill:none;stroke:var(--e);stroke-width:5;stroke-linecap:round",
     helmet: "fill:#f4f4f4;stroke:var(--e);stroke-width:2" };
+  Object.assign(ST, { door: "fill:none;stroke:var(--e);stroke-width:1.3;opacity:.75", handle: "fill:var(--e);opacity:.8", mirror: "fill:var(--b);stroke:var(--e);stroke-width:1.4",
+    tail: "fill:#ff4a3d;stroke:#7a120b;stroke-width:1", head: "fill:#fff6c8;stroke:#7a6a2a;stroke-width:1", arch: "fill:#0c0f15", rim: "fill:#8e97a8",
+    spoke: "stroke:#d3d9e3;stroke-width:1.6;stroke-linecap:round", cap: "fill:#eef1f6", hi: "fill:#fff;opacity:.16", lo: "fill:#000;opacity:.2", refl: "fill:#fff;opacity:.38",
+    grille: "fill:#2a2f3a;stroke:var(--e);stroke-width:1", trim: "fill:none;stroke:#fff;stroke-opacity:.35;stroke-width:1.2;stroke-linecap:round", intake: "fill:#151922;opacity:.85" });
+  // per shape: doors [x, top, bottom], handles [x, y], mirror [x, y], head and tail lights [x, y], extra details. Cars face left.
+  const D = {
+    sedan: { doors: [[64, 49, 72], [101, 48, 72], [136, 48, 70]], handles: [[78, 54], [114, 54]], mirror: [60, 46], head: [18, 58], tail: [184, 58] },
+    hatch: { doors: [[62, 49, 72], [103, 48, 72], [150, 48, 70]], handles: [[76, 54], [116, 54]], mirror: [58, 46], head: [20, 58], tail: [176, 58] },
+    coupe: { doors: [[74, 49, 72], [132, 48, 72]], handles: [[90, 54]], mirror: [72, 46], head: [16, 60], tail: [186, 60] },
+    supercar: { doors: [[82, 51, 72], [134, 51, 70]], handles: [[96, 56]], mirror: [80, 48], head: [14, 64], tail: [188, 64], x: '<path d="M140 61L160 59L157 67L141 67Z" class="intake"/>' },
+    roadster: { doors: [[94, 53, 72], [140, 54, 72]], handles: [[104, 58]], mirror: [88, 49], head: [18, 60], tail: [184, 60] },
+    suv: { doors: [[54, 47, 70], [111, 46, 70], [164, 47, 68]], handles: [[70, 52], [124, 52]], mirror: [52, 44], head: [18, 56], tail: [184, 56] },
+    offroad: { doors: [[62, 45, 70], [107, 44, 70], [154, 45, 70]], handles: [[76, 50], [120, 50]], mirror: [60, 42], head: [19, 54], tail: [182, 54], x: '<rect x="17" y="56" width="10" height="9" rx="1" class="grille"/>' },
+    pickup: { doors: [[50, 47, 70], [113, 47, 70]], handles: [[64, 52]], mirror: [50, 44], head: [15, 56], tail: [186, 56] },
+    van: { doors: [[58, 26, 70], [100, 44, 70]], handles: [[70, 50]], mirror: [22, 40], head: [17, 56], tail: [186, 56], x: '<path d="M100 44L100 70" class="door"/>' },
+    minivan: { doors: [[46, 47, 70], [107, 45, 70], [143, 45, 70]], handles: [[62, 52], [120, 52]], mirror: [46, 44], head: [17, 56], tail: [184, 56] },
+    wagon: { doors: [[62, 49, 72], [99, 48, 72], [137, 48, 72]], handles: [[76, 54], [112, 54]], mirror: [60, 46], head: [18, 58], tail: [184, 58] },
+    small: { doors: [[97, 44, 70]], handles: [[110, 50]], mirror: [60, 42], head: [45, 58], tail: [152, 58] },
+    vintage: { doors: [[72, 46, 64], [116, 46, 64]], handles: [[104, 50]], head: [30, 46], tail: [183, 57], x: '<rect x="24" y="50" width="8" height="14" class="grille"/><path d="M26 52V62M29 52V62" class="trim"/>' },
+    truck: { doors: [[50, 27, 66]], handles: [[40, 42]], mirror: [12, 30], head: [13, 60], x: '<rect x="12" y="50" width="12" height="10" rx="1" class="grille"/>' },
+    racing: { x: '<circle cx="150" cy="61" r="6" fill="#fff" stroke="#222" stroke-width="1.2"/><path d="M178 50L194 46L194 52L186 54Z" class="bd"/>' }
+  };
   const inl = s => s.replace(/class="(\w+)"/g, (m, c) => `style="${ST[c] || ""}"`);
+  const wheel = (x, y, r) => {
+    let sp = ""; for (let i = 0; i < 5; i++) { const a = (i * 72 - 90) * Math.PI / 180; sp += `<path d="M${x} ${y}L${(x + Math.cos(a) * r * .56).toFixed(1)} ${(y + Math.sin(a) * r * .56).toFixed(1)}" class="spoke"/>`; }
+    return `<circle cx="${x}" cy="${y}" r="${r}" class="tyre"/><circle cx="${x}" cy="${y}" r="${(r * .64).toFixed(1)}" class="rim"/>${sp}<circle cx="${x}" cy="${y}" r="${(r * .18).toFixed(1)}" class="cap"/>`;
+  };
   const symbols = inl(Object.entries(S).map(([k, [body, win, wheels, r, extra]]) => {
-    const wy = 74;
-    return `<symbol id="car-${k}" viewBox="0 0 200 90"><ellipse cx="100" cy="${wy + r - 1}" rx="${k === "small" ? 60 : 88}" ry="4" class="sh"/>
-      <path d="${body}" class="bd"/>${win ? `<path d="${win}" class="gl"/>` : ""}${extra || ""}
-      ${k === "racing" || k === "vintage" || k === "truck" ? "" : `<circle cx="${k === "small" ? 152 : 182}" cy="58" r="3" class="hl"/>`}
-      ${wheels.map(x => `<circle cx="${x}" cy="${wy}" r="${r}" class="tyre"/><circle cx="${x}" cy="${wy}" r="${r * .42}" class="hub"/>`).join("")}</symbol>`;
+    const wy = 74, d = D[k] || {}, R = r + 3;
+    const arches = wheels.map(x => `<path d="M${x - R} ${wy}A${R} ${R} 0 0 1 ${x + R} ${wy}Z" class="arch"/>`).join("");
+    const lamp = (p, cls) => p ? (k === "vintage" && cls === "head" ? `<circle cx="${p[0]}" cy="${p[1]}" r="4" class="head"/>` : `<rect x="${p[0] - 3}" y="${p[1] - 2.5}" width="6" height="5" rx="1.6" class="${cls}"/>`) : "";
+    return `<symbol id="car-${k}" viewBox="0 0 200 90"><clipPath id="cb-${k}"><path d="${body}"/></clipPath>${win ? `<clipPath id="cw-${k}"><path d="${win}"/></clipPath>` : ""}
+      <ellipse cx="100" cy="${wy + r - 1}" rx="${k === "small" ? 60 : 88}" ry="4" class="sh"/>
+      <path d="${body}" class="bd"/>
+      <g clip-path="url(#cb-${k})"><rect x="0" y="0" width="200" height="${(d.doors && d.doors[0] ? d.doors[0][1] : 48) + 2}" class="hi"/><rect x="0" y="66" width="200" height="30" class="lo"/></g>
+      ${(d.doors || []).map(([x, a, b]) => `<path d="M${x} ${a}L${x} ${b}" class="door"/>`).join("")}
+      ${(d.handles || []).map(([x, y]) => `<rect x="${x - 3.5}" y="${y - 1}" width="7" height="2.2" rx="1.1" class="handle"/>`).join("")}
+      ${win ? `<path d="${win}" class="gl"/><g clip-path="url(#cw-${k})"><path d="M40 60L80 10L88 10L48 60ZM120 60L160 10L164 10L124 60Z" class="refl"/></g>` : ""}
+      ${extra || ""}${d.x || ""}
+      ${d.mirror ? `<path d="M${d.mirror[0]} ${d.mirror[1]}l-6 -1q-2 3 0 5l6 0z" class="mirror"/>` : ""}
+      ${lamp(d.head, "head")}${lamp(d.tail, "tail")}
+      ${arches}${wheels.map(x => wheel(x, wy, r)).join("")}</symbol>`;
   }).join(""));
   const css = `.carart{display:block;width:100%;height:auto}`;
   function inject() {

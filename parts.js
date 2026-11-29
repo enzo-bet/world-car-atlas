@@ -25,7 +25,8 @@
     const groups = SYSTEMS.filter(s => !pick || s.id === pick).map(s => ({ s, parts: PARTS.filter(p => p.s === s.id && (!ql || [p.n, p.what, p.life, p.signs].join(" ").toLowerCase().includes(ql))) })).filter(g => g.parts.length);
     $("#plist").innerHTML = groups.map(({ s, parts }) => `<div class="syshead" style="--c:${s.color}"><h2>${esc(s.n)}</h2><span class="muted">${esc(s.blurb)}</span></div>
       <div class="pgrid">${parts.map(p => `<article class="part" style="--c:${s.color}"><h3>${hl(p.n)}</h3><p>${hl(p.what)}</p>
-        <dl><div><dt>How long it lasts</dt><dd>${hl(p.life)}</dd></div><div><dt>Warning signs</dt><dd>${hl(p.signs)}</dd></div></dl></article>`).join("")}</div>`).join("")
+        <dl><div><dt>How long it lasts</dt><dd>${hl(p.life)}</dd></div><div><dt>Warning signs</dt><dd>${hl(p.signs)}</dd></div></dl>
+        <p class="plink"><a href="https://en.wikipedia.org/wiki/Special:Search?search=${encodeURIComponent(p.n.replace(/\s*\(.*\)/, "").split(/ and | or /)[0])}&go=Go" target="_blank" rel="noopener">Learn more on Wikipedia ↗</a> · <a href="https://www.youtube.com/results?search_query=${encodeURIComponent("how a car " + p.n.replace(/\s*\(.*\)/, "") + " works")}" target="_blank" rel="noopener">Videos ↗</a></p></article>`).join("")}</div>`).join("")
       || `<p class="muted" style="margin-top:20px">No part matches "${esc(q)}".</p>`;
   }
   function choose(s) { pick = pick === s ? "" : s; history.replaceState(null, "", pick ? "#" + pick : location.pathname); render(); }
@@ -34,4 +35,11 @@
   $("#systems").addEventListener("click", e => { const b = e.target.closest(".sysbtn"); if (b) { pick = b.dataset.s; history.replaceState(null, "", pick ? "#" + pick : location.pathname); render(); } });
   $("#q").addEventListener("input", e => { q = e.target.value.trim(); render(); });
   render();
+
+  // extra sections
+  $("#mtable").innerHTML = `<thead><tr><th>Job</th><th>How often (typical)</th><th>Why it matters</th></tr></thead><tbody>${MAINTENANCE.map(r => `<tr><td><strong>${esc(r[0])}</strong></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join("")}</tbody>`;
+  const LC = { red: "#ff4d5e", amber: "#ffb020", green: "#46e08a", blue: "#4da3ff" };
+  $("#lgrid").innerHTML = WARNING_LIGHTS.map(w => `<article class="light" style="--c:${LC[w[1]]}"><h3><i></i>${esc(w[0])}</h3><p>${esc(w[2])}</p><p class="todo"><b>What to do:</b> ${esc(w[3])}</p></article>`).join("");
+  $("#gloss").innerHTML = GLOSSARY.map(g => `<div><dt>${esc(g[0])}</dt><dd>${esc(g[1])}</dd></div>`).join("");
+  $("#linkgrid").innerHTML = USEFUL_LINKS.map(l => `<a class="linkcard" href="${l[1]}" target="_blank" rel="noopener"><b>${esc(l[0])} ↗</b><span>${esc(l[2])}</span><small>${esc(new URL(l[1]).hostname.replace(/^www\./, ""))}</small></a>`).join("");
 })();
