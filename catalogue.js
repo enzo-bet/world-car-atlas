@@ -5,7 +5,7 @@
   const $ = s => document.querySelector(s);
   const byId = Object.fromEntries(MAKES.map(m => [m.id, m]));
   const params = new URLSearchParams(location.search);
-  const st = { view: params.get("view") === "models" ? "models" : "makes", q: params.get("q") || "", region: "", country: params.get("country") || "", tag: params.get("tag") || "", status: "", sort: "name" };
+  const st = { scope: params.get("scope") === "all" ? "all" : "famous", limit: 300, view: params.get("view") === "models" ? "models" : "makes", q: params.get("q") || "", region: "", country: params.get("country") || "", tag: params.get("tag") || "", status: "", sort: "name" };
 
   // stats
   const models = MAKES.flatMap(m => m.m.map(x => ({ make: m, n: x[0], from: x[1], to: x[2], body: x[3] })));
@@ -14,6 +14,16 @@
   $("#n-countries").textContent = new Set(MAKES.map(m => m.c)).size;
   const oldest = MAKES.slice().sort((a, b) => a.f - b.f)[0];
   $("#n-oldest").textContent = oldest.f; $("#n-oldest").nextElementSibling.textContent = "oldest brand (" + oldest.n + ")";
+
+  // every model on record (from Wikidata), loaded only when needed
+  let allLoading = null;
+  function loadAll() {
+    if (window.ALL_MODELS) return Promise.resolve();
+    return allLoading || (allLoading = new Promise((ok, bad) => { const s = document.createElement("script"); s.src = "data-allmodels.js"; s.onload = ok; s.onerror = bad; document.head.appendChild(s); }));
+  }
+  const allCount = () => window.ALL_MODELS ? Object.values(ALL_MODELS).reduce((s, a) => s + a.length, 0) : 0;
+  const wdLink = id => `https://www.wikidata.org/wiki/Special:GoToLinkedPage/enwiki/Q${id}`;
+  const yr = (a, b) => a ? (b ? `${a}–${b}` : `from ${a}`) : (b ? `until ${b}` : "");
 
   // filter options
   const used = [...new Set(MAKES.map(m => m.c))].sort((a, b) => country(a).localeCompare(country(b)));
@@ -31,8 +41,25 @@
     document.querySelectorAll(".nav-link").forEach(a => {
       const k = a.getAttribute("href"); if (k === "index.html") a.classList.toggle("on", st.view === "makes"); if (k === "index.html?view=models") a.classList.toggle("on", st.view === "models");
     });
-    $("#sort").options[3].hidden = false;
-    if (st.view === "makes") renderMakes(); else renderModels();
+    $("#scope").hidden = st.view !== "models"; $("#scope").value = st.scope;
+    if (st.view === "makes") renderMakes();
+    else if (st.scope === "all") { if (window.ALL_MODELS) renderEvery(); else { $("#count").textContent = "Loading every model…"; $("#results").innerHTML = ""; loadAll().then(render, () => { $("#count").textContent = "Could not load the full list. Check your connection and try again."; }); } }
+    else renderModels();
+  }
+
+  function renderEvery() {
+    const ql = st.q.toLowerCase();
+    let list = [];
+    MAKES.forEach(m => { if (!makeOk(m)) return; (ALL_MODELS[m.id] || []).forEach(x => { if (!ql || (x[0] + " " + m.n + " " + country(m.c)).toLowerCase().includes(ql)) list.push({ make: m, x }); }); });
+    list.sort(st.sort === "old" ? (a, b) => (a.x[2] || 9999) - (b.x[2] || 9999) : st.sort === "new" ? (a, b) => (b.x[2] || 0) - (a.x[2] || 0) : st.sort === "country" ? (a, b) => country(a.make.c).localeCompare(country(b.make.c)) || a.x[0].localeCompare(b.x[0]) : (a, b) => a.x[0].localeCompare(b.x[0]));
+    const shown = list.slice(0, st.limit);
+    $("#count").textContent = `${list.length.toLocaleString("en")} of ${allCount().toLocaleString("en")} models on record` + (list.length > shown.length ? `, showing the first ${shown.length.toLocaleString("en")}` : "");
+    $("#results").innerHTML = list.length ? `<div class="tablewrap"><table><thead><tr><th>Model</th><th>Make</th><th>Country</th><th>Years</th><th>More</th></tr></thead><tbody>${shown.map(({ make, x }) =>
+      `<tr><td><strong>${esc(x[0])}</strong></td><td><a class="mk" href="#make=${make.id}">${esc(make.n)}</a></td><td>${esc(country(make.c))}</td><td>${yr(x[2], x[3]) || '<span class="muted">not recorded</span>'}</td><td><a href="${wdLink(x[1])}" target="_blank" rel="noopener">Read ↗</a></td></tr>`).join("")}</tbody></table></div>` +
+      (list.length > shown.length ? `<p style="text-align:center;margin-top:16px"><button type="button" class="sysbtn" id="more" style="--c:var(--accent)">Show ${Math.min(300, list.length - shown.length)} more</button></p>` : "")
+      : `<p class="muted">Nothing matches. Try a different word or clear the filters.</p>`;
+    const more = $("#more"); if (more) more.onclick = () => { st.limit += 300; renderEvery(); };
+    $("#results").insertAdjacentHTML("beforeend", `<p class="muted" style="font-size:12.5px;margin-top:14px">Full list from <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a>, the free database behind Wikipedia. It includes concept cars and regional versions, and years are often missing.</p>`);
   }
 
   function renderMakes() {
@@ -74,7 +101,19 @@
         <div class="tl-track"><div class="tl-bar${x[2] ? "" : " on"}" style="left:${(x[1] - lo) / span * 100}%;width:${Math.max(1.2, ((x[2] || hi) - x[1]) / span * 100)}%"></div></div></div>`).join("")}</div>
       <div class="tl-axis">${ticks.map(t => `<span>${t}</span>`).join("")}</div>
       <p class="muted" style="font-size:12.5px;margin-top:14px">Some models had breaks in production or were sold under other names in some countries. A green dot means the model is still made.</p>
-      <p><a href="https://en.wikipedia.org/wiki/Special:Search?search=${encodeURIComponent(m.n + " (automobile)")}" target="_blank" rel="noopener">Read more about ${esc(m.n)} on Wikipedia ↗</a></p>`;
+      <p><a href="https://en.wikipedia.org/wiki/Special:Search?search=${encodeURIComponent(m.n + " (automobile)")}" target="_blank" rel="noopener">Read more about ${esc(m.n)} on Wikipedia ↗</a></p>
+      <div id="allm"><h3>Every model on record</h3><p class="muted">Loading…</p></div>`;
+    loadAll().then(() => {
+      const box = $("#allm"), list = (ALL_MODELS[m.id] || []).slice().sort((a, b) => (a[2] || 9999) - (b[2] || 9999) || a[0].localeCompare(b[0]));
+      if (!box) return;
+      if (!list.length) { box.innerHTML = `<h3>Every model on record</h3><p class="muted">No extra models are recorded for ${esc(m.n)} yet.</p>`; return; }
+      box.innerHTML = `<h3>Every model on record <span class="muted" style="font:500 14px var(--sans)">${list.length}</span></h3>
+        <input type="search" id="allq" placeholder="Search ${esc(m.n)} models…" aria-label="Search models" style="width:100%;margin-bottom:10px">
+        <div class="tablewrap" style="max-height:360px;overflow:auto"><table><thead><tr><th>Model</th><th>Years</th><th></th></tr></thead><tbody id="allrows"></tbody></table></div>
+        <p class="muted" style="font-size:12px;margin-top:8px">From <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a>. Includes concept cars and regional versions; years are often missing.</p>`;
+      const draw = q => { q = q.toLowerCase(); $("#allrows").innerHTML = list.filter(x => !q || x[0].toLowerCase().includes(q)).map(x => `<tr><td>${esc(x[0])}</td><td>${yr(x[2], x[3]) || '<span class="muted">—</span>'}</td><td><a href="${wdLink(x[1])}" target="_blank" rel="noopener">Read ↗</a></td></tr>`).join("") || `<tr><td colspan="3" class="muted">No match.</td></tr>`; };
+      draw(""); $("#allq").addEventListener("input", e => draw(e.target.value.trim()));
+    }, () => { const box = $("#allm"); if (box) box.innerHTML = ""; });
     modal.hidden = false; document.body.classList.add("modal-open"); modal.querySelector(".close").focus();
   }
   function closeMake() { modal.hidden = true; document.body.classList.remove("modal-open"); if (location.hash.startsWith("#make=")) history.replaceState(null, "", location.pathname + location.search); }
@@ -86,11 +125,11 @@
 
   // controls
   function syncUrl() {
-    const p = new URLSearchParams(); if (st.view === "models") p.set("view", "models"); if (st.q) p.set("q", st.q); if (st.country) p.set("country", st.country); if (st.tag) p.set("tag", st.tag);
+    const p = new URLSearchParams(); if (st.view === "models") p.set("view", "models"); if (st.view === "models" && st.scope === "all") p.set("scope", "all"); if (st.q) p.set("q", st.q); if (st.country) p.set("country", st.country); if (st.tag) p.set("tag", st.tag);
     history.replaceState(null, "", location.pathname + (p.toString() ? "?" + p : "") + location.hash);
   }
   $("#view").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; st.view = b.dataset.v; syncUrl(); render(); });
   $("#q").addEventListener("input", e => { st.q = e.target.value.trim(); syncUrl(); render(); });
-  ["region", "country", "tag", "status", "sort"].forEach(k => $("#" + k).addEventListener("change", e => { st[k] = e.target.value; syncUrl(); render(); }));
+  ["region", "country", "tag", "status", "sort", "scope"].forEach(k => $("#" + k).addEventListener("change", e => { st[k] = e.target.value; st.limit = 300; syncUrl(); render(); }));
   render(); fromHash();
 })();
