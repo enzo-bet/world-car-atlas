@@ -116,11 +116,67 @@
     const t = m.t || [];
     if (t.includes("offroad")) return /truck|lorr|bus/i.test(m.about || "") ? "truck" : "offroad";
     if (t.includes("sports")) return /racing|race/i.test(m.about || "") ? "racing" : "supercar";
-    if (m.f < 1935 && m.d && m.d < 1960) return "vintage";
+    if (m.f && m.f < 1935 && m.d && m.d < 1960) return "vintage";
     if (t.includes("luxury")) return "sedan";
-    return shapeFor("", m.n, m.f);
+    return shapeFor("", m.n, m.f || 2000);
   }
-  window.CarArt = { SHAPES: Object.keys(S), shapeFor, art, hueOf, makeShape,
-    make: (m, cls) => art(makeShape(m), m.id, { cls, label: m.n + " illustration" }),
-    model: (make, name, body, year, cls) => art(shapeFor(body, name, year), make.id + name, { cls, label: name + " illustration" }) };
+  // ---- real photos from Wikimedia Commons, with the drawing as a fallback ----
+  const escA = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const commons = (file, w) => "https://commons.wikimedia.org/wiki/Special:FilePath/" + encodeURIComponent(file) + "?width=" + (w || 330);
+  function photo(src, alt, shape, seed, cls, credit) {
+    return `<img class="carph${cls ? " " + cls : ""}" src="${escA(src)}" alt="${escA(alt)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-s="${shape}" data-seed="${escA(seed)}"${credit ? ` title="Photo: ${escA(credit)} (Wikimedia Commons)"` : ""} onerror="CarArt.fail(this)">`;
+  }
+  function fail(img) { const s = document.createElement("span"); s.innerHTML = art(img.dataset.s, img.dataset.seed, { label: img.alt }); img.replaceWith(s.firstChild); }
+  const norm = s => String(s).toLowerCase().replace(/\(.*?\)/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+  // best photo among a make's full model list for a famous model name
+  function findModelImg(make, name) {
+    if (!window.ALL_MODELS || !window.MODEL_IMG) return null;
+    const list = ALL_MODELS[make.id] || [], want = norm(name.split(" / ")[0]), mk = norm(make.n);
+    let best = null, score = 0;
+    for (const x of list) {
+      const f = MODEL_IMG[x[1]]; if (!f) continue;
+      const n = norm(x[0]).replace(mk + " ", ""), sc = n === want ? 3 : n.startsWith(want + " ") ? 2 : (" " + n + " ").includes(" " + want + " ") ? 1 : 0;
+      if (sc > score) { score = sc; best = f; if (sc === 3) break; }
+    }
+    return best;
+  }
+  function make(m, cls) {
+    const f = (window.MAKE_IMG || {})[m.id], shape = makeShape(m);
+    if (f) return photo(commons(f, cls === "big" ? 640 : 330), m.n, shape, m.id, cls, f);
+    // no photo on Wikidata: try the lead picture of the make's Wikipedia article
+    if (m.w) return wiki(m.w, shape, m.id, { cls, label: m.n + " illustration" });
+    return art(shape, m.id, { cls, label: m.n + " illustration" });
+  }
+  function model(mk, name, body, year, cls, qid) {
+    const shape = shapeFor(body, name, year), seed = mk.id + name;
+    const f = qid ? (window.MODEL_IMG || {})[qid] : findModelImg(mk, name);
+    if (f) return photo(commons(f), name, shape, seed, cls, f);
+    // famous models: upgrade to a photo once the full model list has loaded
+    if (!qid && !window.MODEL_IMG) return `<span class="ph-wait" data-mk="${escA(mk.id)}" data-nm="${escA(name)}" data-s="${shape}">${art(shape, seed, { cls, label: name + " illustration" })}</span>`;
+    return art(shape, seed, { cls, label: name + " illustration" });
+  }
+  function upgrade(root) {
+    (root || document).querySelectorAll(".ph-wait").forEach(el => {
+      const mk = (typeof MAKES !== "undefined" ? MAKES : []).find(m => m.id === el.dataset.mk); if (!mk) return;
+      const f = findModelImg(mk, el.dataset.nm); if (f) el.outerHTML = photo(commons(f), el.dataset.nm, el.dataset.s, mk.id + el.dataset.nm, "", f); else el.classList.remove("ph-wait");
+    });
+  }
+  // a picture from a Wikipedia article (its lead image), fetched when it scrolls into view
+  function wiki(title, shape, seed, opts) {
+    return `<span class="ph-wiki" data-wt="${escA(title)}" data-s="${shape}" data-seed="${escA(seed)}">${art(shape, seed, opts)}</span>`;
+  }
+  const wikiCache = {};
+  const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); fillWiki(e.target); } }), { rootMargin: "300px" }) : null;
+  function fillWiki(el) {
+    const t = el.dataset.wt;
+    (wikiCache[t] = wikiCache[t] || fetch("https://en.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(t.replace(/ /g, "_"))).then(r => r.ok ? r.json() : null).catch(() => null)).then(s => {
+      const src = s && (s.thumbnail || s.originalimage); if (!src || !el.isConnected) return;
+      // only freely licensed pictures from Wikimedia Commons, never the non-free (fair use) images some articles use
+      if (!/\/wikipedia\/commons\//.test(src.source)) { el.classList.remove("ph-wiki"); return; }
+      el.outerHTML = photo(src.source, s.title || t, el.dataset.s, el.dataset.seed, "", "via Wikipedia");
+    });
+  }
+  function loadWiki(root) { (root || document).querySelectorAll(".ph-wiki").forEach(el => io ? io.observe(el) : fillWiki(el)); }
+  window.CarArt = { SHAPES: Object.keys(S), shapeFor, art, hueOf, makeShape, make, model, upgrade, wiki, loadWiki, fail, commons,
+    drawing: (m, cls) => art(makeShape(m), m.id, { cls, label: m.n + " illustration" }) };
 })();

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Famous Cars · World Car Atlas</title>
+<meta name="description" content="The world's most famous cars, real and fictional: record breakers, racing legends, presidents' cars, film and TV cars, cartoon cars and video game cars, with links to read more.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="famous">
+<main>
+  <section class="hero">
+    <p class="kicker">Famous cars</p>
+    <h1>Cars that <span class="grad">became stars</span></h1>
+    <p class="lead">Record breakers, racing legends and cars of the famous, plus the best-loved cars of film, TV, cartoons, books and video games. Each one has links to read more.</p>
+  </section>
+  <div class="toolbar">
+    <div class="seg" id="fkind"><button type="button" data-k="" class="on">All</button><button type="button" data-k="real">Real cars</button><button type="button" data-k="fiction">Fictional &amp; screen cars</button></div>
+    <select id="fcat" aria-label="Category"><option value="">Every category</option></select>
+    <select id="fsort" aria-label="Sort"><option value="y">Oldest first</option><option value="-y">Newest first</option><option value="n">A to Z</option></select>
+    <input id="fq" type="search" placeholder="Search cars, films, people…" aria-label="Search famous cars">
+  </div>
+  <p class="count" id="fcount"></p>
+  <div class="fgridc" id="fgrid"></div>
+  <p class="muted" style="font-size:12.5px;margin-top:22px">Photos are freely licensed pictures from Wikimedia Commons, loaded from each car's Wikipedia article (non-free film and TV stills are never used). Where there is no free photo, the site's own illustration is shown. Film, TV and game titles and characters belong to their owners; this page only describes them and links to more information.</p>
+</main>
+<script src="data-makes.js"></script>
+<script src="data-famous.js"></script>
+<script src="common.js"></script>
+<script src="illustrate.js"></script>
+<script>
+(function () {
+  "use strict";
+  const { esc } = CA, $ = s => document.querySelector(s);
+  const st = { k: "", cat: "", sort: "y", q: "" };
+  $("#fcat").innerHTML += Object.entries(FAMOUS_CATS).map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
+  const wiki = t => "https://en.wikipedia.org/wiki/Special:Search?search=" + encodeURIComponent(t) + "&go=Go";
+  function render() {
+    let list = FAMOUS.filter(f => (!st.k || f.k === st.k) && (!st.cat || f.cat === st.cat) && (!st.q || [f.n, f.car, f.from, f.about].join(" ").toLowerCase().includes(st.q.toLowerCase())));
+    list.sort(st.sort === "n" ? (a, b) => a.n.localeCompare(b.n) : st.sort === "-y" ? (a, b) => b.y - a.y : (a, b) => a.y - b.y);
+    const real = list.filter(f => f.k === "real").length;
+    $("#fcount").textContent = `${list.length} cars · ${real} real, ${list.length - real} fictional or from the screen`;
+    $("#fgrid").innerHTML = list.map(f => `<article class="fcar ${f.k}" id="${f.id}">
+      <div class="fart">${CarArt.wiki(f.pw || f.w, f.art[0], f.id, { hue: f.art[1], sat: f.art[2], light: f.art[3], label: f.n + " illustration" })}<span class="fbadge">${f.k === "real" ? "Real" : "Fictional"}</span></div>
+      <p class="kicker" style="margin:10px 0 2px">${FAMOUS_CATS[f.cat]} · ${f.y}</p>
+      <h3>${esc(f.n)}</h3>
+      <p class="fmeta"><b>${esc(f.car)}</b><br>${esc(f.from)}</p>${f.pw ? `<p class="photo-credit">The photo shows ${f.k === "real" ? "another" : "a real"} ${esc(f.pw.replace(/ \(.*\)$/, ""))}, ${f.k === "real" ? "not this exact car" : "not the car from the story"}.</p>` : ""}
+      <p>${esc(f.about)}</p>
+      <div class="rlinks"><a href="${wiki(f.w)}" target="_blank" rel="noopener">📖 Wikipedia ↗</a>${f.x.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">🔗 ${esc(t)} ↗</a>`).join("")}<a href="https://www.youtube.com/results?search_query=${encodeURIComponent(f.n + " " + (f.k === "real" ? f.car : f.from))}" target="_blank" rel="noopener">▶️ Videos ↗</a></div>
+    </article>`).join("") || `<p class="muted">No cars match. Try clearing the filters.</p>`;
+    CarArt.loadWiki($("#fgrid"));
+  }
+  $("#fkind").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; st.k = b.dataset.k; $("#fkind").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); render(); });
+  $("#fcat").addEventListener("change", e => { st.cat = e.target.value; render(); });
+  $("#fsort").addEventListener("change", e => { st.sort = e.target.value; render(); });
+  $("#fq").addEventListener("input", e => { st.q = e.target.value.trim(); render(); });
+  render();
+  if (location.hash) { const el = document.getElementById(location.hash.slice(1)); if (el) { el.scrollIntoView({ block: "center" }); el.classList.add("hl"); } }
+})();
+</script>
+</body>
+</html>

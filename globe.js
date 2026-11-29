@@ -147,17 +147,18 @@
   const modal = $("#modal");
   function openCountry(f) {
     selected = f.type ? f : null; if (f.type) rotateTo(f); setSpin(false);
-    const c = f.code, makes = c ? MAKES.filter(m => m.c === c).sort((a, b) => a.f - b.f) : [];
+    const c = f.code, makes = c ? MAKES.filter(m => m.c === c).sort((a, b) => (a.f || 9999) - (b.f || 9999)) : [];
     const on = makes.filter(m => activeIn(m, year)), off = makes.filter(m => !activeIn(m, year));
     const item = m => `<a href="index.html#make=${m.id}" data-n="${esc(m.n.toLowerCase())}"><span class="g-art">${CarArt.make(m)}</span><span><b>${esc(m.n)}</b><small>${years(m.f, m.d)}${m.m.length ? ` · ${m.m.length} famous models` : ""}</small></span></a>`;
     const oldest = makes[0], active = makes.filter(m => !m.d).length;
     $("#g-body").innerHTML = `<p class="kicker" style="margin:0">${COUNTRIES[c] ? esc(COUNTRIES[c][2]) : ""} · ${year}</p><h2 id="g-title" style="margin-right:40px"><span style="font-size:.9em">${flag(c)}</span> ${esc(f.properties.name)}</h2>` + (makes.length
-      ? `<div class="facts"><div><span>Brands in the atlas</span><b>${makes.length}</b></div><div><span>Still making cars</span><b>${active}</b></div><div><span>Active in ${year}</span><b>${on.length}</b></div><div><span>Oldest</span><b>${esc(oldest.n)} (${oldest.f})</b></div></div>
+      ? `<div class="facts"><div><span>Brands in the atlas</span><b>${makes.length}</b></div><div><span>Still making cars</span><b>${active}</b></div><div><span>Active in ${year}</span><b>${on.length}</b></div><div><span>Oldest</span><b>${esc(oldest.n)}${oldest.f ? ` (${oldest.f})` : ""}</b></div></div>
         ${makes.length > 8 ? `<input type="search" id="gq" placeholder="Find a brand from ${esc(f.properties.name)}…" aria-label="Find a brand" style="width:100%">` : ""}
         ${on.length ? `<h3 style="margin-top:16px;font-size:17px">Building cars in ${year}</h3><div class="mlist">${on.map(item).join("")}</div>` : ""}
         ${off.length ? `<h3 style="margin-top:20px;font-size:17px">Not active in ${year}</h3><div class="mlist" style="opacity:.75">${off.map(item).join("")}</div>` : ""}
         <p style="margin-top:16px"><a href="index.html?country=${c}">See all ${esc(COUNTRIES[c][0])} makes in the catalogue →</a></p>`
       : `<p class="muted">This atlas does not list a car brand from here yet. Many countries assemble cars designed elsewhere.</p>`);
+    CarArt.loadWiki($("#g-body"));
     const gq = $("#gq"); if (gq) gq.addEventListener("input", () => { const q = gq.value.trim().toLowerCase(); $("#g-body").querySelectorAll(".mlist a").forEach(a => a.hidden = q && !a.dataset.n.includes(q)); });
     modal.hidden = false; document.body.classList.add("modal-open"); modal.querySelector(".close").focus();
     history.replaceState(null, "", c ? "#" + c : location.pathname);

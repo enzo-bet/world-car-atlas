@@ -70,9 +70,15 @@ header.site { box-shadow: 0 1px 0 rgba(255,255,255,.02), 0 10px 30px rgba(0,0,0,
 .road { position: relative; height: 96px; margin-top: 26px; border-radius: 18px; overflow: hidden;
   background: linear-gradient(180deg, transparent 0 46%, #1a1f2b 46% 100%); border: 1px solid var(--border-soft); }
 .road .lane { position: absolute; left: 0; right: 0; top: 74%; height: 3px; background: repeating-linear-gradient(90deg, #f5c66b 0 26px, transparent 26px 52px); opacity: .55; }
-.rcar { position: absolute; width: 120px; bottom: calc(10px + var(--y) * 16px); left: -140px; animation: drive var(--d) linear infinite; animation-delay: var(--delay); }
-.rcar svg { transform: scaleX(-1); }
+.road { height: 124px; }
+.road .lane { top: 52%; }
+/* two-way road: the far lane drives left behind, the near lane drives right in front, so cars never drive through each other */
+.rcar { position: absolute; width: 120px; left: -140px; animation: drive var(--d) linear infinite; animation-delay: var(--delay); }
+.rcar.near { bottom: 4px; z-index: 2; }
+.rcar.near svg { transform: scaleX(-1); }
+.rcar.far { bottom: 64px; width: 92px; z-index: 1; filter: brightness(.82); animation-name: driveback; }
 @keyframes drive { from { left: -140px; } to { left: 100%; } }
+@keyframes driveback { from { left: 100%; } to { left: -140px; } }
 @media (prefers-reduced-motion: reduce) { .rcar { animation: none; left: calc(var(--delay) * -2.4%); } }
 .explore { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 8px 0 36px; }
 .explore a { display: grid; grid-template-columns: 44px 1fr; grid-template-rows: auto auto; column-gap: 12px; align-items: center; padding: 14px 16px; border-radius: 16px; text-decoration: none; color: var(--text);
@@ -310,6 +316,30 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
 .rcard h3 { margin: 2px 0 2px; font-size: 18px; } .rcard p { margin: 4px 0 0; font-size: 13px; }
 .rmini { flex: none; width: 96px; height: 56px; background: #0f1a2e; border-radius: 10px; }
 @media (max-width: 900px) { .roadwrap { grid-template-columns: 1fr; } .roadinfo { max-height: none; } }
+.chip.kind-c { color: #c39bff; border-color: #4b3a6e; } .chip.kind-r { color: #ff7a3d; border-color: #5a2e1c; } .chip.kind-t, .chip.kind-b { color: #5cc8ff; border-color: #1f4560; }
+/* famous cars */
+.fgridc { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
+.fcar { background: linear-gradient(180deg, var(--surface), var(--bg2)); border: 1px solid var(--border-soft); border-radius: var(--radius); padding: 14px 16px 16px; display: flex; flex-direction: column; scroll-margin-top: 90px; }
+.fcar.hl { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.fcar h3 { margin: 0 0 4px; font-size: 19px; }
+.fcar p { margin: 6px 0 0; font-size: 13.5px; }
+.fcar .fmeta { color: var(--muted); font-size: 13px; } .fcar .fmeta b { color: var(--text); font-weight: 600; }
+.fcar .rlinks { margin-top: auto; padding-top: 12px; }
+.fcar .rlinks a { font-size: 12px; padding: 5px 10px; }
+.fart { position: relative; border-radius: 14px; padding: 8px 24px 2px; background: linear-gradient(180deg, #1c2638 0 62%, #151b27 62%); }
+.fcar.fiction .fart { background: linear-gradient(180deg, #2a1d3d 0 62%, #1a1426 62%); }
+.fart svg { max-width: 220px; margin: 0 auto; display: block; }
+.fbadge { position: absolute; top: 8px; right: 8px; font: 700 11px var(--sans); padding: 3px 9px; border-radius: 999px; background: rgba(70,224,138,.15); color: var(--good); border: 1px solid rgba(70,224,138,.35); }
+.fcar.fiction .fbadge { background: rgba(195,155,255,.15); color: #c39bff; border-color: rgba(195,155,255,.35); }
+/* real photos */
+img.carph { display: block; width: 100%; aspect-ratio: 20 / 9; object-fit: cover; border-radius: 10px; background: #1b2435; }
+.art img.carph, .fart img.carph, .slot-art img.carph { aspect-ratio: 16 / 9; border-radius: 12px; }
+.m-art:has(img.carph) { padding: 0; background: none; }
+.m-art img.carph.big { aspect-ratio: 16 / 9; border-radius: 16px; max-height: 360px; }
+.fart:has(img.carph) { padding: 0; background: none; }
+.thumb img.carph { width: 96px; border-radius: 8px; }
+.tl-art img.carph, .g-art img.carph { border-radius: 8px; }
+.photo-credit { font-size: 11.5px; color: var(--muted); }
 /* wikipedia box in the make window */
 .wiki { margin: 6px 0 18px; }
 .wiki-in { display: flex; gap: 14px; align-items: flex-start; padding: 14px; background: var(--surface); border: 1px solid var(--border-soft); border-radius: 14px; }
@@ -400,3 +430,4 @@ footer.site .legal { max-width: 1240px; margin: 22px auto 0; padding-top: 16px; 
   .modal .panel { padding: 18px; }
   .hot .lbl { display: none; }
 }
+.fcar:not(:has(img.carph)) .photo-credit { display: none; }

@@ -20,9 +20,10 @@
   function renderSlots() {
     $("#slots").innerHTML = [0, 1, 2, 3].map(i => {
       const s = byId[picks[i]];
-      return `<div class="slot" style="--c:${COLORS[i]}"><div class="slot-art">${s ? CarArt.art(s.shape, s.id, { hue: hueOf(COLORS[i]), label: name(s) }) : '<div class="slot-empty">Add a car</div>'}</div>
+      return `<div class="slot" style="--c:${COLORS[i]}"><div class="slot-art">${s ? CarArt.wiki(s.make + " " + s.model, s.shape, s.id, { hue: hueOf(COLORS[i]), label: name(s) }) : '<div class="slot-empty">Add a car</div>'}</div>
         <select data-i="${i}" aria-label="Car ${i + 1}">${opts(picks[i])}</select></div>`;
     }).join("");
+    CarArt.loadWiki($("#slots"));
   }
   function hueOf(hex) { const r = parseInt(hex.slice(1, 3), 16) / 255, g = parseInt(hex.slice(3, 5), 16) / 255, b = parseInt(hex.slice(5, 7), 16) / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
     if (!d) return 0; let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return Math.round(h * 60 + 360) % 360; }
@@ -68,8 +69,9 @@
     $("#nspecs").textContent = SPECS.length;
     const list = SPECS.slice().sort((a, b) => { const x = RCOLS[rsort][1](a), y = RCOLS[rsort][1](b); return (typeof x === "string" ? x.localeCompare(y) : x - y) * rdir; });
     $("#rtable").innerHTML = `<thead><tr><th></th>${RCOLS.map((c, i) => `<th class="sortable${i === rsort ? " on" : ""}" data-i="${i}">${c[0]}${i === rsort ? (rdir > 0 ? " ▲" : " ▼") : ""}</th>`).join("")}</tr></thead><tbody>${list.map(s =>
-      `<tr class="addrow" data-id="${s.id}" title="Add to comparison"><td class="thumb">${CarArt.art(s.shape, s.make + s.model, { label: name(s) })}</td><td><strong>${esc(name(s))}</strong><br><small class="muted">${esc(s.ver)} · ${s.year}</small></td>
+      `<tr class="addrow" data-id="${s.id}" title="Add to comparison"><td class="thumb">${CarArt.wiki(s.make + " " + s.model, s.shape, s.make + s.model, { label: name(s) })}</td><td><strong>${esc(name(s))}</strong><br><small class="muted">${esc(s.ver)} · ${s.year}</small></td>
       <td>${fmt(s.hp)}</td><td>${s.acc == null ? "—" : fmt(s.acc, 1)}</td><td>${fmt(s.top)}</td><td>${fmt(s.hp / s.kg * 1000)}</td><td>${fmt(s.price)}</td><td>${fmt(s.life)}</td><td>${s.dur}</td></tr>`).join("")}</tbody>`;
+    CarArt.loadWiki($("#rtable"));
   }
   $("#rtable").addEventListener("click", e => {
     const th = e.target.closest("th.sortable"); if (th) { const i = +th.dataset.i; rdir = i === rsort ? -rdir : RCOLS[i][2]; rsort = i; renderRank(); return; }
