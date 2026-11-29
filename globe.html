@@ -11,20 +11,28 @@
 </head>
 <body data-page="globe">
 <main>
-  <section class="hero">
+  <section class="hero g-hero">
     <p class="kicker">Explore</p>
-    <h1>Car makers around the world</h1>
-    <p class="lead">Drag to spin the globe and click a country to see its car brands. Move the year slider to travel through time: brighter countries had more brands building cars that year.</p>
+    <h1>Car makers <span class="grad">around the world</span></h1>
+    <p class="lead">Drag to spin the globe, scroll to zoom and click a country to see its car brands. Move the year slider to travel through time: brighter countries had more brands building cars that year.</p>
   </section>
+  <div class="gstats" id="gstats"></div>
   <div class="globe-wrap">
-    <div class="globe-box"><canvas id="globe" aria-label="Globe of car-making countries"></canvas><div class="tip" id="tip" hidden></div></div>
+    <div class="globe-box">
+      <canvas id="globe" aria-label="Globe of car-making countries"></canvas><div class="tip" id="tip" hidden></div>
+      <div class="gctl"><button type="button" id="zin" title="Zoom in" aria-label="Zoom in">+</button><button type="button" id="zout" title="Zoom out" aria-label="Zoom out">−</button><button type="button" id="spin" title="Stop spinning" aria-label="Spin on or off">⏸</button><button type="button" id="home" title="Reset view" aria-label="Reset view">⌂</button></div>
+      <div class="legend g-legend"><span>Fewer brands</span><div class="ramp"></div><span>More</span></div>
+      <p class="muted" id="sum" style="position:absolute;left:16px;top:12px;margin:0;font-size:13px"></p>
+    </div>
     <aside class="year-box">
       <p class="kicker" style="margin:0">Year</p>
       <div class="yr" id="yr">2026</div>
-      <input id="year" type="range" min="1890" max="2026" step="1" aria-label="Year">
-      <div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="sysbtn" id="play" style="--c:var(--accent)">▶ Play history</button><button type="button" class="sysbtn" id="today" style="--c:var(--accent)">Today</button></div>
-      <div class="legend"><span>Fewer brands</span><div class="ramp"></div><span>More</span></div>
-      <p class="muted" style="font-size:13px;margin:12px 0 0" id="sum"></p>
+      <p class="era" id="era"></p>
+      <input id="year" type="range" min="1886" max="2026" step="1" aria-label="Year">
+      <div class="ticks" id="ticks"></div>
+      <div style="display:flex;gap:8px;margin-top:12px"><button type="button" class="sysbtn" id="play" style="--c:var(--accent)">▶ Play history</button><button type="button" class="sysbtn" id="today" style="--c:var(--accent)">Today</button></div>
+      <div class="seg g-regions" id="regions"><button type="button" data-r="" class="on">World</button><button type="button" data-r="Europe">Europe</button><button type="button" data-r="Asia">Asia</button><button type="button" data-r="Americas">Americas</button><button type="button" data-r="Africa">Africa</button><button type="button" data-r="Oceania">Oceania</button></div>
+      <input type="search" id="cq" placeholder="Find a country…" aria-label="Find a country" style="width:100%;margin-top:12px">
       <div class="side-list" id="rank"></div>
     </aside>
   </div>
@@ -33,6 +41,7 @@
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
 <script src="data-makes.js"></script>
+<script src="data-makes-more.js"></script>
 <script src="common.js"></script>
 <script src="illustrate.js"></script>
 <script src="globe.js"></script>

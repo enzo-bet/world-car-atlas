@@ -5,7 +5,7 @@
   const $ = s => document.querySelector(s);
   const byId = Object.fromEntries(MAKES.map(m => [m.id, m]));
   const params = new URLSearchParams(location.search);
-  const st = { scope: params.get("scope") === "all" ? "all" : "famous", limit: 300, view: params.get("view") === "models" ? "models" : "makes", q: params.get("q") || "", region: "", country: params.get("country") || "", tag: params.get("tag") || "", status: "", sort: "name" };
+  const st = { scope: params.get("scope") === "all" ? "all" : "famous", limit: 300, mlimit: 120, view: params.get("view") === "models" ? "models" : "makes", q: params.get("q") || "", region: "", country: params.get("country") || "", tag: params.get("tag") || "", status: "", sort: "name" };
 
   // stats
   const models = MAKES.flatMap(m => m.m.map(x => ({ make: m, n: x[0], from: x[1], to: x[2], body: x[3] })));
@@ -19,8 +19,12 @@
   let allLoading = null;
   function loadAll() {
     if (window.ALL_MODELS) return Promise.resolve();
-    return allLoading || (allLoading = new Promise((ok, bad) => { const s = document.createElement("script"); s.src = "data-allmodels.js"; s.onload = ok; s.onerror = bad; document.head.appendChild(s); }));
+    const add = src => new Promise((ok, bad) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = bad; document.head.appendChild(s); });
+    return allLoading || (allLoading = add("data-allmodels.js").then(() => add("data-allmodels2.js").catch(() => {})).then(() => {
+      $("#n-models").textContent = allCount().toLocaleString("en");
+    }));
   }
+  const nModels = m => window.ALL_MODELS ? Math.max(m.m.length, (ALL_MODELS[m.id] || []).length) : m.m.length;
   const allCount = () => window.ALL_MODELS ? Object.values(ALL_MODELS).reduce((s, a) => s + a.length, 0) : 0;
   const wdLink = id => `https://www.wikidata.org/wiki/Special:GoToLinkedPage/enwiki/Q${id}`;
   const yr = (a, b) => a ? (b ? `${a}–${b}` : `from ${a}`) : (b ? `until ${b}` : "");
@@ -103,13 +107,16 @@
   function renderMakes() {
     let list = MAKES.filter(m => makeOk(m) && (!st.q || hit([m.n, country(m.c), m.hq, m.owner, m.about, ...m.m.map(x => x[0])].join(" "))));
     list.sort(st.sort === "old" ? (a, b) => a.f - b.f : st.sort === "new" ? (a, b) => b.f - a.f : st.sort === "country" ? (a, b) => country(a.c).localeCompare(country(b.c)) || a.n.localeCompare(b.n) : (a, b) => a.n.localeCompare(b.n));
-    $("#count").textContent = `${list.length} ${list.length === 1 ? "make" : "makes"}`;
-    $("#results").innerHTML = list.length ? `<div class="grid">${list.map(m => `<button type="button" class="make" data-id="${m.id}">
+    const shown = list.slice(0, st.mlimit);
+    $("#count").textContent = `${list.length.toLocaleString("en")} ${list.length === 1 ? "make" : "makes"}` + (list.length > shown.length ? `, showing ${shown.length}` : "");
+    $("#results").innerHTML = list.length ? `<div class="grid">${shown.map(m => `<button type="button" class="make" data-id="${m.id}">
       <div class="art">${CarArt.make(m)}</div>
       <div class="top">${badge(m)}<div><h3>${esc(m.n)}</h3><div class="meta">${esc(country(m.c))} · ${years(m.f, m.d)}</div></div></div>
       <p>${esc(m.about)}</p>
-      <div class="chips"><span class="chip ${m.d ? "gone" : "live"}">${m.d ? "No longer made" : "Active"}</span>${m.t.map(t => `<span class="chip">${TAGS[t]}</span>`).join("")}<span class="chip">${m.m.length} models</span></div>
-    </button>`).join("")}</div>` : `<p class="muted">Nothing matches. Try a different word or clear the filters.</p>`;
+      <div class="chips"><span class="chip ${m.d ? "gone" : "live"}">${m.d ? "No longer made" : "Active"}</span>${m.t.map(t => `<span class="chip">${TAGS[t]}</span>`).join("")}${nModels(m) ? `<span class="chip">${nModels(m)} models</span>` : ""}</div>
+    </button>`).join("")}</div>` + (list.length > shown.length ? `<p style="text-align:center;margin-top:16px"><button type="button" class="sysbtn" id="moremk" style="--c:var(--accent)">Show ${Math.min(120, list.length - shown.length)} more makes</button></p>` : "")
+      : `<p class="muted">Nothing matches. Try a different word or clear the filters.</p>`;
+    const mm = $("#moremk"); if (mm) mm.onclick = () => { st.mlimit += 120; renderMakes(); };
   }
 
   function renderModels() {
@@ -159,22 +166,31 @@
     const lo = Math.floor(Math.min(m.f, ...ms.map(x => x[1])) / 10) * 10, hi = NOW, span = hi - lo || 1;
     const ticks = []; const step = span > 80 ? 25 : span > 40 ? 10 : 5; for (let y = Math.ceil(lo / step) * step; y <= hi; y += step) ticks.push(y);
     $("#m-body").innerHTML = `<div class="m-art">${CarArt.make(m)}</div><div class="top" style="display:flex;gap:14px;align-items:center;margin-right:40px">${badge(m)}<div><p class="kicker" style="margin:0">${esc(country(m.c))}</p><h2 id="m-title" style="margin:0">${esc(m.n)}</h2></div></div>
-      <p style="margin-top:14px">${esc(m.about)}</p>
+      <p style="margin-top:14px" id="m-about">${esc(m.about)}</p>
       <div class="facts"><div><span>Founded</span><b>${m.f}</b></div><div><span>${m.d ? "Ended" : "Status"}</span><b>${m.d || "Still making cars"}</b></div><div><span>Headquarters</span><b>${esc(m.hq)}</b></div><div><span>Owner</span><b>${esc(m.owner)}</b></div></div>
       <div class="chips" style="margin-bottom:18px">${m.t.map(t => `<a class="chip" href="index.html?tag=${t}">${TAGS[t]}</a>`).join("")}<a class="chip" href="index.html?country=${m.c}">More from ${esc(country(m.c))}</a><a class="chip" href="globe.html#${m.c}">See on the globe</a></div>
-      <h3>Famous models</h3>
+      <div class="wiki" id="wiki"><p class="muted">Loading more from Wikipedia…</p></div>
+      ${ms.length ? `<h3>Famous models</h3>
       <div class="timeline">${ms.map(x => `<div class="tl-row"><div class="tl-name"><span class="tl-art">${CarArt.model(m, x[0], x[3], x[1])}</span>${esc(x[0])}<small>${esc(x[3])} · ${years(x[1], x[2])}</small><small>${engTags(engOf(m, x[0]))}</small></div>
         <div class="tl-track"><div class="tl-bar${x[2] ? "" : " on"}" style="left:${(x[1] - lo) / span * 100}%;width:${Math.max(1.2, ((x[2] || hi) - x[1]) / span * 100)}%"></div></div></div>`).join("")}</div>
       <div class="tl-axis">${ticks.map(t => `<span>${t}</span>`).join("")}</div>
-      <p class="muted" style="font-size:12.5px;margin-top:14px">Some models had breaks in production or were sold under other names in some countries. A green dot means the model is still made.</p>
-      <p><a href="https://en.wikipedia.org/wiki/Special:Search?search=${encodeURIComponent(m.n + " (automobile)")}" target="_blank" rel="noopener">Read more about ${esc(m.n)} on Wikipedia ↗</a></p>
+      <p class="muted" style="font-size:12.5px;margin-top:14px">Some models had breaks in production or were sold under other names in some countries. A green dot means the model is still made.</p>` : ""}
       <section class="repair" id="repair"><h3>Parts, repairs and maintenance</h3>
         <label class="muted" style="font-size:13px">Model <select id="rmodel"><option value="">Any ${esc(m.n)}</option>${ms.map(x => `<option${x[0] === pickModel ? " selected" : ""}>${esc(x[0])}</option>`).join("")}</select></label>
         <div id="rbody">${repairHtml(m, pickModel)}</div></section>
       <div id="allm"><h3>Every model on record</h3><p class="muted">Loading…</p></div>`;
+    // live summary, picture and links from Wikipedia
+    const wtitle = m.w || (m.n + " (automobile)"), wurl = m.w ? "https://en.wikipedia.org/wiki/" + encodeURIComponent(m.w.replace(/ /g, "_")) : "https://en.wikipedia.org/wiki/Special:Search?search=" + encodeURIComponent(wtitle);
+    const wikiLinks = `<div class="rlinks"><a href="${wurl}" target="_blank" rel="noopener">📖 Full Wikipedia article ↗</a>${m.q ? `<a href="https://www.wikidata.org/wiki/Q${m.q}" target="_blank" rel="noopener">🗂️ Wikidata facts ↗</a>` : ""}<a href="https://commons.wikimedia.org/w/index.php?search=${encodeURIComponent(m.n + " car")}" target="_blank" rel="noopener">📷 Photos on Wikimedia Commons ↗</a><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(m.n + " cars history")}" target="_blank" rel="noopener">▶️ History videos ↗</a></div>`;
+    fetch("https://en.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(wtitle.replace(/ /g, "_"))).then(r => r.ok ? r.json() : Promise.reject()).then(s => {
+      const box = $("#wiki"); if (!box || modal.hidden) return;
+      if (m.q && s.extract) { const ab = $("#m-about"); if (ab) ab.remove(); } // the short text already came from Wikipedia
+      box.innerHTML = `<div class="wiki-in">${s.thumbnail ? `<img src="${esc(s.thumbnail.source)}" alt="" loading="lazy">` : ""}<div><h3>From Wikipedia</h3><p>${esc(s.extract || "")}</p></div></div>${wikiLinks}<p class="muted" style="font-size:11.5px;margin:6px 0 0">Text and picture from Wikipedia, CC BY-SA.</p>`;
+    }).catch(() => { const box = $("#wiki"); if (box) box.innerHTML = wikiLinks; });
     loadAll().then(() => {
       const box = $("#allm"), list = (ALL_MODELS[m.id] || []).slice().sort((a, b) => (a[2] || 9999) - (b[2] || 9999) || a[0].localeCompare(b[0]));
       if (!box) return;
+      const rsel = $("#rmodel"); if (rsel && !ms.length) rsel.insertAdjacentHTML("beforeend", [...new Set(list.map(x => x[0]))].sort().slice(0, 400).map(n => `<option>${esc(n)}</option>`).join(""));
       if (!list.length) { box.innerHTML = `<h3>Every model on record</h3><p class="muted">No extra models are recorded for ${esc(m.n)} yet.</p>`; return; }
       box.innerHTML = `<h3>Every model on record <span class="muted" style="font:500 14px var(--sans)">${list.length}</span></h3>
         <input type="search" id="allq" placeholder="Search ${esc(m.n)} models…" aria-label="Search models" style="width:100%;margin-bottom:10px">
@@ -216,7 +232,9 @@
     history.replaceState(null, "", location.pathname + (p.toString() ? "?" + p : "") + location.hash);
   }
   $("#view").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; st.view = b.dataset.v; syncUrl(); render(); });
-  $("#q").addEventListener("input", e => { st.q = e.target.value.trim(); syncUrl(); render(); });
-  ["region", "country", "tag", "status", "sort", "scope", "year", "engine"].forEach(k => $("#" + k).addEventListener("change", e => { st[k] = e.target.value; st.limit = 300; syncUrl(); render(); }));
+  $("#q").addEventListener("input", e => { st.q = e.target.value.trim(); st.mlimit = 120; syncUrl(); render(); });
+  ["region", "country", "tag", "status", "sort", "scope", "year", "engine"].forEach(k => $("#" + k).addEventListener("change", e => { st[k] = e.target.value; st.limit = 300; st.mlimit = 120; syncUrl(); render(); }));
+  // fill in the model counts once the full list has loaded in the background
+  setTimeout(() => loadAll().then(() => { if (st.view === "makes") renderMakes(); }, () => {}), 1500);
   render(); fromHash();
 })();

@@ -1,13 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 72" role="img" aria-label="World Car Atlas logo: a smiling car">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -26 136 98" role="img" aria-label="World Car Atlas logo: a smiling car wearing a top hat">
   <defs>
     <linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9a5c"/><stop offset="1" stop-color="#e2531f"/></linearGradient>
     <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cfefff"/><stop offset="1" stop-color="#7cc4ec"/></linearGradient>
+    <linearGradient id="hat" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2b2f3a"/><stop offset=".45" stop-color="#4a5060"/><stop offset="1" stop-color="#1b1e26"/></linearGradient>
   </defs>
   <ellipse cx="60" cy="64" rx="48" ry="5" fill="#000" fill-opacity=".25"/>
   <path d="M14 46 Q12 34 24 32 L38 30 Q46 14 64 14 Q82 14 92 30 L104 33 Q112 35 110 46 L108 52 Q107 56 102 56 L18 56 Q14 56 14 52 Z" fill="url(#body)" stroke="#8a2a08" stroke-width="2.6" stroke-linejoin="round"/>
   <path d="M43 31 Q49 19 62 19 L62 31 Z" fill="url(#glass)" stroke="#8a2a08" stroke-width="2"/>
   <path d="M67 19 Q80 19 87 31 L67 31 Z" fill="url(#glass)" stroke="#8a2a08" stroke-width="2"/>
   <path d="M22 37 Q30 34 38 35" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- top hat, tipped jauntily on the roof -->
+  <g transform="rotate(-9 64 15)" stroke="#0b0d12" stroke-width="2" stroke-linejoin="round">
+    <path d="M52 13 L54 -20 Q64 -23 74 -20 L76 13 Z" fill="url(#hat)"/>
+    <path d="M53.2 4 L74.8 4 L75.4 11 L52.6 11 Z" fill="#e2531f" stroke-width="1.4"/>
+    <ellipse cx="64" cy="13.5" rx="22" ry="4" fill="#23262f"/>
+    <path d="M57 -16 Q58 -4 57 2" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="2" stroke-linecap="round"/>
+  </g>
   <!-- face -->
   <circle cx="48" cy="40" r="3" fill="#2a0e04"/><circle cx="72" cy="40" r="3" fill="#2a0e04"/>
   <circle cx="49" cy="39" r="1" fill="#fff"/><circle cx="73" cy="39" r="1" fill="#fff"/>

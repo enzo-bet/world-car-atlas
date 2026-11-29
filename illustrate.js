@@ -110,7 +110,15 @@
   // picture for a make: its most common shape among its famous models
   function makeShape(m) {
     const n = {}; m.m.forEach(x => { const k = shapeFor(x[3], x[0], x[1]); n[k] = (n[k] || 0) + 1; });
-    return Object.entries(n).sort((a, b) => b[1] - a[1])[0][0];
+    const best = Object.entries(n).sort((a, b) => b[1] - a[1])[0];
+    if (best) return best[0];
+    // no famous models listed: guess from what the brand is known for and its age
+    const t = m.t || [];
+    if (t.includes("offroad")) return /truck|lorr|bus/i.test(m.about || "") ? "truck" : "offroad";
+    if (t.includes("sports")) return /racing|race/i.test(m.about || "") ? "racing" : "supercar";
+    if (m.f < 1935 && m.d && m.d < 1960) return "vintage";
+    if (t.includes("luxury")) return "sedan";
+    return shapeFor("", m.n, m.f);
   }
   window.CarArt = { SHAPES: Object.keys(S), shapeFor, art, hueOf, makeShape,
     make: (m, cls) => art(makeShape(m), m.id, { cls, label: m.n + " illustration" }),

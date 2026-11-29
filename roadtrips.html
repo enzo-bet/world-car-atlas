@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Famous Road Trips · World Car Atlas</title>
+<meta name="description" content="The world's most famous road trips and driving routes on a map: Route 66, the Pacific Coast Highway, the Stelvio Pass, the Great Ocean Road and more.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="roads">
+<main>
+  <section class="hero">
+    <p class="kicker">Road trips</p>
+    <h1>The world's <span class="grad">great drives</span></h1>
+    <p class="lead">Famous road trips and driving routes on every continent, from a 50 km mountain pass to the 30,000 km Pan-American Highway. Click a route on the map or a card to see where it goes.</p>
+  </section>
+  <div class="toolbar">
+    <div class="seg" id="rregion"><button type="button" data-r="" class="on">All</button><button type="button" data-r="Americas">Americas</button><button type="button" data-r="Europe">Europe</button><button type="button" data-r="Africa">Africa</button><button type="button" data-r="Asia">Asia</button><button type="button" data-r="Oceania">Oceania</button></div>
+    <select id="rtype" aria-label="Type of road trip"><option value="">Every type</option></select>
+    <select id="rlen" aria-label="Length"><option value="">Any length</option><option value="s">A day or less (under 200 km)</option><option value="m">A long weekend (200 to 1,000 km)</option><option value="l">A week or two (1,000 to 5,000 km)</option><option value="x">An expedition (over 5,000 km)</option></select>
+    <input id="rq" type="search" placeholder="Search routes, places, countries…" aria-label="Search road trips">
+  </div>
+  <div class="roadwrap">
+    <div class="roadmap"><svg id="rmap" role="img" aria-label="World map of famous road trips"></svg>
+      <div class="gctl"><button type="button" id="rhome" title="Show the whole world" aria-label="Show the whole world">⌂</button></div><div class="tip" id="rtip" hidden></div></div>
+    <aside class="roadinfo" id="rinfo"></aside>
+  </div>
+  <p class="count" id="rcount"></p>
+  <div class="roadgrid" id="rgrid"></div>
+  <p class="muted" style="font-size:12.5px;margin-top:20px">Routes on the map are drawn as straight lines between the main stops, not the exact road. Distances and times are rough guides; check road conditions, seasonal closures, border rules and permits before you set off.</p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script src="data-makes.js"></script>
+<script src="data-makes-more.js"></script>
+<script src="data-roads.js"></script>
+<script src="common.js"></script>
+<script src="illustrate.js"></script>
+<script src="roadtrips.js"></script>
+</body>
+</html>
