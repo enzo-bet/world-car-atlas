@@ -84,7 +84,7 @@
     selected = f; rotateTo(f); spinning = false;
     const c = f.code, makes = c ? MAKES.filter(m => m.c === c).sort((a, b) => a.f - b.f) : [];
     const on = makes.filter(m => activeIn(m, year)), off = makes.filter(m => !activeIn(m, year));
-    const item = m => `<a href="index.html#make=${m.id}">${badge(m)}<span><b>${esc(m.n)}</b><small>${years(m.f, m.d)} · ${m.m.length} models</small></span></a>`;
+    const item = m => `<a href="index.html#make=${m.id}"><span class="g-art">${CarArt.make(m)}</span><span><b>${esc(m.n)}</b><small>${years(m.f, m.d)} · ${m.m.length} models</small></span></a>`;
     $("#g-body").innerHTML = `<p class="kicker" style="margin:0">${year}</p><h2 id="g-title" style="margin-right:40px">${esc(f.properties.name)}</h2>` + (makes.length
       ? `<p class="muted">${on.length ? `${on.length} ${on.length === 1 ? "brand was" : "brands were"} building cars here in ${year}.` : `None of the brands in this atlas were building cars here in ${year}.`}</p>
         ${on.length ? `<div class="mlist">${on.map(item).join("")}</div>` : ""}

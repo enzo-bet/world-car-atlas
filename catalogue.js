@@ -54,8 +54,8 @@
     list.sort(st.sort === "old" ? (a, b) => (a.x[2] || 9999) - (b.x[2] || 9999) : st.sort === "new" ? (a, b) => (b.x[2] || 0) - (a.x[2] || 0) : st.sort === "country" ? (a, b) => country(a.make.c).localeCompare(country(b.make.c)) || a.x[0].localeCompare(b.x[0]) : (a, b) => a.x[0].localeCompare(b.x[0]));
     const shown = list.slice(0, st.limit);
     $("#count").textContent = `${list.length.toLocaleString("en")} of ${allCount().toLocaleString("en")} models on record` + (list.length > shown.length ? `, showing the first ${shown.length.toLocaleString("en")}` : "");
-    $("#results").innerHTML = list.length ? `<div class="tablewrap"><table><thead><tr><th>Model</th><th>Make</th><th>Country</th><th>Years</th><th>More</th></tr></thead><tbody>${shown.map(({ make, x }) =>
-      `<tr><td><strong>${esc(x[0])}</strong></td><td><a class="mk" href="#make=${make.id}">${esc(make.n)}</a></td><td>${esc(country(make.c))}</td><td>${yr(x[2], x[3]) || '<span class="muted">not recorded</span>'}</td><td><a href="${wdLink(x[1])}" target="_blank" rel="noopener">Read ↗</a></td></tr>`).join("")}</tbody></table></div>` +
+    $("#results").innerHTML = list.length ? `<div class="tablewrap"><table><thead><tr><th></th><th>Model</th><th>Make</th><th>Country</th><th>Years</th><th>More</th></tr></thead><tbody>${shown.map(({ make, x }) =>
+      `<tr><td class="thumb">${CarArt.model(make, x[0], "", x[2])}</td><td><strong>${esc(x[0])}</strong></td><td><a class="mk" href="#make=${make.id}">${esc(make.n)}</a></td><td>${esc(country(make.c))}</td><td>${yr(x[2], x[3]) || '<span class="muted">not recorded</span>'}</td><td><a href="${wdLink(x[1])}" target="_blank" rel="noopener">Read ↗</a></td></tr>`).join("")}</tbody></table></div>` +
       (list.length > shown.length ? `<p style="text-align:center;margin-top:16px"><button type="button" class="sysbtn" id="more" style="--c:var(--accent)">Show ${Math.min(300, list.length - shown.length)} more</button></p>` : "")
       : `<p class="muted">Nothing matches. Try a different word or clear the filters.</p>`;
     const more = $("#more"); if (more) more.onclick = () => { st.limit += 300; renderEvery(); };
@@ -67,6 +67,7 @@
     list.sort(st.sort === "old" ? (a, b) => a.f - b.f : st.sort === "new" ? (a, b) => b.f - a.f : st.sort === "country" ? (a, b) => country(a.c).localeCompare(country(b.c)) || a.n.localeCompare(b.n) : (a, b) => a.n.localeCompare(b.n));
     $("#count").textContent = `${list.length} ${list.length === 1 ? "make" : "makes"}`;
     $("#results").innerHTML = list.length ? `<div class="grid">${list.map(m => `<button type="button" class="make" data-id="${m.id}">
+      <div class="art">${CarArt.make(m)}</div>
       <div class="top">${badge(m)}<div><h3>${esc(m.n)}</h3><div class="meta">${esc(country(m.c))} · ${years(m.f, m.d)}</div></div></div>
       <p>${esc(m.about)}</p>
       <div class="chips"><span class="chip ${m.d ? "gone" : "live"}">${m.d ? "No longer made" : "Active"}</span>${m.t.map(t => `<span class="chip">${TAGS[t]}</span>`).join("")}<span class="chip">${m.m.length} models</span></div>
@@ -78,9 +79,9 @@
     list.sort(st.sort === "old" ? (a, b) => a.from - b.from : st.sort === "new" ? (a, b) => b.from - a.from : st.sort === "country" ? (a, b) => country(a.make.c).localeCompare(country(b.make.c)) || a.make.n.localeCompare(b.make.n) : (a, b) => (a.make.n + a.n).localeCompare(b.make.n + b.n));
     const min = 1900, span = NOW - min;
     $("#count").textContent = `${list.length} ${list.length === 1 ? "model" : "models"}`;
-    $("#results").innerHTML = list.length ? `<div class="tablewrap"><table><thead><tr><th>Model</th><th>Make</th><th>Country</th><th>Body</th><th>Years made</th><th class="barcell">On sale</th></tr></thead><tbody>${list.map(x => {
+    $("#results").innerHTML = list.length ? `<div class="tablewrap"><table><thead><tr><th></th><th>Model</th><th>Make</th><th>Country</th><th>Body</th><th>Years made</th><th class="barcell">On sale</th></tr></thead><tbody>${list.map(x => {
       const a = Math.max(x.from, min), b = x.to || NOW;
-      return `<tr><td><strong>${esc(x.n)}</strong></td><td><a class="mk" href="#make=${x.make.id}">${esc(x.make.n)}</a></td><td>${esc(country(x.make.c))}</td><td>${esc(x.body)}</td><td>${years(x.from, x.to)}</td>
+      return `<tr><td class="thumb">${CarArt.model(x.make, x.n, x.body, x.from)}</td><td><strong>${esc(x.n)}</strong></td><td><a class="mk" href="#make=${x.make.id}">${esc(x.make.n)}</a></td><td>${esc(country(x.make.c))}</td><td>${esc(x.body)}</td><td>${years(x.from, x.to)}</td>
         <td class="barcell"><div style="position:relative;height:6px"><div class="bar" style="position:absolute;left:${(a - min) / span * 100}%;width:${Math.max(1, (b - a) / span * 100)}%"></div></div></td></tr>`;
     }).join("")}</tbody></table></div>` : `<p class="muted">Nothing matches. Try a different word or clear the filters.</p>`;
   }
@@ -92,12 +93,12 @@
     const ms = m.m.slice().sort((a, b) => a[1] - b[1]);
     const lo = Math.floor(Math.min(m.f, ...ms.map(x => x[1])) / 10) * 10, hi = NOW, span = hi - lo || 1;
     const ticks = []; const step = span > 80 ? 25 : span > 40 ? 10 : 5; for (let y = Math.ceil(lo / step) * step; y <= hi; y += step) ticks.push(y);
-    $("#m-body").innerHTML = `<div class="top" style="display:flex;gap:14px;align-items:center;margin-right:40px">${badge(m)}<div><p class="kicker" style="margin:0">${esc(country(m.c))}</p><h2 id="m-title" style="margin:0">${esc(m.n)}</h2></div></div>
+    $("#m-body").innerHTML = `<div class="m-art">${CarArt.make(m)}</div><div class="top" style="display:flex;gap:14px;align-items:center;margin-right:40px">${badge(m)}<div><p class="kicker" style="margin:0">${esc(country(m.c))}</p><h2 id="m-title" style="margin:0">${esc(m.n)}</h2></div></div>
       <p style="margin-top:14px">${esc(m.about)}</p>
       <div class="facts"><div><span>Founded</span><b>${m.f}</b></div><div><span>${m.d ? "Ended" : "Status"}</span><b>${m.d || "Still making cars"}</b></div><div><span>Headquarters</span><b>${esc(m.hq)}</b></div><div><span>Owner</span><b>${esc(m.owner)}</b></div></div>
       <div class="chips" style="margin-bottom:18px">${m.t.map(t => `<a class="chip" href="index.html?tag=${t}">${TAGS[t]}</a>`).join("")}<a class="chip" href="index.html?country=${m.c}">More from ${esc(country(m.c))}</a><a class="chip" href="globe.html#${m.c}">See on the globe</a></div>
       <h3>Famous models</h3>
-      <div class="timeline">${ms.map(x => `<div class="tl-row"><div class="tl-name">${esc(x[0])}<small>${esc(x[3])} · ${years(x[1], x[2])}</small></div>
+      <div class="timeline">${ms.map(x => `<div class="tl-row"><div class="tl-name"><span class="tl-art">${CarArt.model(m, x[0], x[3], x[1])}</span>${esc(x[0])}<small>${esc(x[3])} · ${years(x[1], x[2])}</small></div>
         <div class="tl-track"><div class="tl-bar${x[2] ? "" : " on"}" style="left:${(x[1] - lo) / span * 100}%;width:${Math.max(1.2, ((x[2] || hi) - x[1]) / span * 100)}%"></div></div></div>`).join("")}</div>
       <div class="tl-axis">${ticks.map(t => `<span>${t}</span>`).join("")}</div>
       <p class="muted" style="font-size:12.5px;margin-top:14px">Some models had breaks in production or were sold under other names in some countries. A green dot means the model is still made.</p>
@@ -109,9 +110,9 @@
       if (!list.length) { box.innerHTML = `<h3>Every model on record</h3><p class="muted">No extra models are recorded for ${esc(m.n)} yet.</p>`; return; }
       box.innerHTML = `<h3>Every model on record <span class="muted" style="font:500 14px var(--sans)">${list.length}</span></h3>
         <input type="search" id="allq" placeholder="Search ${esc(m.n)} models…" aria-label="Search models" style="width:100%;margin-bottom:10px">
-        <div class="tablewrap" style="max-height:360px;overflow:auto"><table><thead><tr><th>Model</th><th>Years</th><th></th></tr></thead><tbody id="allrows"></tbody></table></div>
+        <div class="tablewrap" style="max-height:360px;overflow:auto"><table><thead><tr><th></th><th>Model</th><th>Years</th><th></th></tr></thead><tbody id="allrows"></tbody></table></div>
         <p class="muted" style="font-size:12px;margin-top:8px">From <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a>. Includes concept cars and regional versions; years are often missing.</p>`;
-      const draw = q => { q = q.toLowerCase(); $("#allrows").innerHTML = list.filter(x => !q || x[0].toLowerCase().includes(q)).map(x => `<tr><td>${esc(x[0])}</td><td>${yr(x[2], x[3]) || '<span class="muted">—</span>'}</td><td><a href="${wdLink(x[1])}" target="_blank" rel="noopener">Read ↗</a></td></tr>`).join("") || `<tr><td colspan="3" class="muted">No match.</td></tr>`; };
+      const draw = q => { q = q.toLowerCase(); $("#allrows").innerHTML = list.filter(x => !q || x[0].toLowerCase().includes(q)).map(x => `<tr><td class="thumb">${CarArt.model(m, x[0], "", x[2])}</td><td>${esc(x[0])}</td><td>${yr(x[2], x[3]) || '<span class="muted">—</span>'}</td><td><a href="${wdLink(x[1])}" target="_blank" rel="noopener">Read ↗</a></td></tr>`).join("") || `<tr><td colspan="4" class="muted">No match.</td></tr>`; };
       draw(""); $("#allq").addEventListener("input", e => draw(e.target.value.trim()));
     }, () => { const box = $("#allm"); if (box) box.innerHTML = ""; });
     modal.hidden = false; document.body.classList.add("modal-open"); modal.querySelector(".close").focus();
