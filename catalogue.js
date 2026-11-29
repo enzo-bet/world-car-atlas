@@ -31,6 +31,15 @@
   $("#country").innerHTML += used.map(c => `<option value="${c}">${country(c)} (${MAKES.filter(m => m.c === c).length})</option>`).join("");
   $("#tag").innerHTML += Object.entries(TAGS).map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
   st.year = params.get("year") || "";
+  // engines
+  st.engine = params.get("engine") || "";
+  const engOf = (make, name) => ((ENGINES[make.id] || {})[name] || "").split(" ").filter(Boolean);
+  const engMatch = codes => { if (!st.engine) return true; return st.engine.startsWith("fam:") ? codes.some(c => ENGINE_TYPES[c] && ENGINE_TYPES[c][1] === st.engine.slice(4)) : codes.includes(st.engine); };
+  const engTags = codes => codes.map(c => `<span class="eng${c === "E" || c === "H" ? " e" : ""}" title="${ENGINE_TYPES[c] ? ENGINE_TYPES[c][0] : c}">${ENGINE_TYPES[c] ? ENGINE_TYPES[c][0] : c}</span>`).join("");
+  const usedCodes = new Set(); Object.values(ENGINES).forEach(o => Object.values(o).forEach(s => s.split(" ").forEach(c => usedCodes.add(c))));
+  $("#engine").innerHTML += `<optgroup label="Engine family">${Object.entries(ENGINE_FAMILIES).map(([k, v]) => `<option value="fam:${k}">${v}</option>`).join("")}</optgroup>
+    <optgroup label="Exact layout">${Object.entries(ENGINE_TYPES).filter(([c]) => usedCodes.has(c)).map(([c, v]) => `<option value="${c}">${v[0]}</option>`).join("")}</optgroup>`;
+  $("#engine").value = st.engine;
   for (let y = NOW; y >= 1890; y--) $("#year").insertAdjacentHTML("beforeend", `<option value="${y}">On sale in ${y}</option>`);
   $("#q").value = st.q; $("#country").value = st.country; $("#tag").value = st.tag; $("#year").value = st.year;
   const inYear = (a, b) => { if (!st.year) return true; const y = +st.year; return !!a && a <= y && (b || NOW) >= y; };
@@ -53,7 +62,7 @@
   }
 
   const makeOk = m => (!st.region || COUNTRIES[m.c][2] === st.region) && (!st.country || m.c === st.country) && (!st.tag || m.t.includes(st.tag)) &&
-    (!st.status || (st.status === "active" ? !m.d : !!m.d)) && (st.view !== "makes" || inYear(m.f, m.d));
+    (!st.status || (st.status === "active" ? !m.d : !!m.d)) && (st.view !== "makes" || inYear(m.f, m.d)) && (st.view !== "makes" || !st.engine || m.m.some(x => engMatch(engOf(m, x[0]))));
   const hit = s => s.toLowerCase().includes(st.q.toLowerCase());
 
   function render() {
@@ -72,6 +81,7 @@
     let list = [];
     MAKES.forEach(m => { if (!makeOk(m)) return; (ALL_MODELS[m.id] || []).forEach(x => { if (!inYear(x[2], x[3])) return; if (!ql || (x[0] + " " + m.n + " " + country(m.c)).toLowerCase().includes(ql)) list.push({ make: m, x }); }); });
     list.sort(st.sort === "old" ? (a, b) => (a.x[2] || 9999) - (b.x[2] || 9999) : st.sort === "new" ? (a, b) => (b.x[2] || 0) - (a.x[2] || 0) : st.sort === "country" ? (a, b) => country(a.make.c).localeCompare(country(b.make.c)) || a.x[0].localeCompare(b.x[0]) : (a, b) => a.x[0].localeCompare(b.x[0]));
+    if (st.engine) list = list.filter(({ make }) => make.m.some(y => engMatch(engOf(make, y[0]))));
     const shown = list.slice(0, st.limit);
     $("#count").textContent = `${list.length.toLocaleString("en")} of ${allCount().toLocaleString("en")} models on record` + (list.length > shown.length ? `, showing the first ${shown.length.toLocaleString("en")}` : "");
     $("#results").innerHTML = list.length ? `<div class="tablewrap"><table><thead><tr><th></th><th>Model</th><th>Make</th><th>Country</th><th>Years</th><th>More</th></tr></thead><tbody>${shown.map(({ make, x }) =>
@@ -96,21 +106,47 @@
 
   function renderModels() {
     if (!window.ALL_MODELS) loadAll().then(() => { if (st.view === "models" && st.scope === "famous") renderModels(); });
-    let list = models.filter(x => makeOk(x.make) && inYear(x.from, x.to) && (!st.q || hit([x.n, x.make.n, x.body, country(x.make.c)].join(" "))));
+    let list = models.filter(x => makeOk(x.make) && inYear(x.from, x.to) && engMatch(engOf(x.make, x.n)) && (!st.q || hit([x.n, x.make.n, x.body, country(x.make.c)].join(" "))));
     list.sort(st.sort === "old" ? (a, b) => a.from - b.from : st.sort === "new" ? (a, b) => b.from - a.from : st.sort === "country" ? (a, b) => country(a.make.c).localeCompare(country(b.make.c)) || a.make.n.localeCompare(b.make.n) : (a, b) => (a.make.n + a.n).localeCompare(b.make.n + b.n));
     const min = 1900, span = NOW - min;
     $("#count").textContent = `${list.length} ${list.length === 1 ? "model" : "models"}`;
-    $("#results").innerHTML = list.length ? `<div class="tablewrap"><table><thead><tr><th></th><th>Model</th><th>Make</th><th>Country</th><th>Body</th><th>Years made</th><th class="barcell">On sale</th></tr></thead><tbody>${list.map((x, i) => {
+    $("#results").innerHTML = list.length ? `<div class="tablewrap"><table><thead><tr><th></th><th>Model</th><th>Make</th><th>Country</th><th>Body</th><th>Engines</th><th>Years made</th><th class="barcell">On sale</th></tr></thead><tbody>${list.map((x, i) => {
       const a = Math.max(x.from, min), b = x.to || NOW, nv = versionsFor(x.make, x.n).length;
-      return `<tr><td class="thumb">${CarArt.model(x.make, x.n, x.body, x.from)}</td><td><strong>${esc(x.n)}</strong>${nv ? `<br><button type="button" class="vbtn" data-make="${x.make.id}" data-name="${esc(x.n)}" aria-expanded="false">Versions (${nv}) ▾</button>` : ""}</td><td><a class="mk" href="#make=${x.make.id}">${esc(x.make.n)}</a></td><td>${esc(country(x.make.c))}</td><td>${esc(x.body)}</td><td>${years(x.from, x.to)}</td>
+      return `<tr><td class="thumb">${CarArt.model(x.make, x.n, x.body, x.from)}</td><td><strong>${esc(x.n)}</strong>${nv ? `<br><button type="button" class="vbtn" data-make="${x.make.id}" data-name="${esc(x.n)}" aria-expanded="false">Versions (${nv}) ▾</button>` : ""} <a class="vbtn" style="text-decoration:none" href="#make=${x.make.id}&model=${encodeURIComponent(x.n)}">Repairs</a></td><td><a class="mk" href="#make=${x.make.id}">${esc(x.make.n)}</a></td><td>${esc(country(x.make.c))}</td><td>${esc(x.body)}</td><td>${engTags(engOf(x.make, x.n))}</td><td>${years(x.from, x.to)}</td>
         <td class="barcell"><div style="position:relative;height:6px"><div class="bar" style="position:absolute;left:${(a - min) / span * 100}%;width:${Math.max(1, (b - a) / span * 100)}%"></div></div></td></tr>`;
     }).join("")}</tbody></table></div>` : `<p class="muted">Nothing matches. Try a different word or clear the filters.</p>`;
   }
 
+  // parts, repair and maintenance links for a make / model
+  const JOBS = [
+    ["Oil and filter change", "engine", "oil change"], ["Brake pads and discs", "brakes", "replace brake pads"], ["12-volt battery", "electrical", "replace battery"],
+    ["Air filter", "fuel", "replace air filter"], ["Cabin (pollen) filter", "body", "replace cabin filter"], ["Spark plugs", "fuel", "replace spark plugs"],
+    ["Wiper blades", "body", "replace wiper blades"], ["Headlight bulbs", "electrical", "replace headlight bulb"], ["Tyres and tyre pressure", "body", "tyre size and pressure"],
+    ["Timing belt or chain", "engine", "timing belt replacement"], ["Coolant", "cooling", "coolant flush"], ["Auxiliary (serpentine) belt", "engine", "serpentine belt replacement"],
+    ["Shock absorbers", "suspension", "replace shock absorbers"], ["Clutch", "drivetrain", "clutch replacement"], ["Brake fluid", "brakes", "brake fluid change"],
+    ["Fault codes / check engine light", "electrical", "check engine light codes"]
+  ];
+  const G = q => "https://www.google.com/search?q=" + encodeURIComponent(q);
+  const SHOP = q => "https://www.google.com/search?tbm=shop&q=" + encodeURIComponent(q);
+  const YT = q => "https://www.youtube.com/results?search_query=" + encodeURIComponent(q);
+  const IFX = q => "https://www.ifixit.com/Search?query=" + encodeURIComponent(q);
+  function repairHtml(m, model) {
+    const car = (m.n + " " + (model || "")).trim();
+    return `<div class="rlinks"><a href="${G(car + " owner's manual pdf")}" target="_blank" rel="noopener">📘 Owner's manual ↗</a><a href="${G(car + " service schedule")}" target="_blank" rel="noopener">🗓️ Service schedule ↗</a>
+        <a href="https://www.nhtsa.gov/recalls" target="_blank" rel="noopener">⚠️ Check recalls (by VIN) ↗</a><a href="${G(car + " owners forum")}" target="_blank" rel="noopener">💬 Owners' forums ↗</a>
+        <a href="${G(car + " common problems")}" target="_blank" rel="noopener">🔎 Common problems ↗</a><a href="${IFX(car)}" target="_blank" rel="noopener">🔧 iFixit guides ↗</a></div>
+      <div class="jobs">${JOBS.map(([job, sys, how]) => `<div class="job"><b>${esc(job)}</b><span>
+        <a href="${SHOP(car + " " + job.replace(/\s*\(.*?\)/, "").split(" / ")[0])}" target="_blank" rel="noopener">Parts</a>
+        <a href="${YT(car + " " + how)}" target="_blank" rel="noopener">How-to video</a>
+        <a href="${G(car + " " + how + " guide")}" target="_blank" rel="noopener">Guide</a>
+        <a href="parts.html#${sys}">How it works</a></span></div>`).join("")}</div>
+      <p class="muted" style="font-size:12px;margin-top:8px">These links open searches on other websites, filled in for this car. Always check part numbers against your car's VIN, and leave safety work (brakes, steering, airbags) to a qualified mechanic if you are unsure.</p>`;
+  }
+
   // make detail
   const modal = $("#modal");
-  function openMake(id) {
-    const m = byId[id]; if (!m) return;
+  function openMake(id, pickModel) {
+    const m = byId[id]; if (!m) return; pickModel = pickModel || "";
     const ms = m.m.slice().sort((a, b) => a[1] - b[1]);
     const lo = Math.floor(Math.min(m.f, ...ms.map(x => x[1])) / 10) * 10, hi = NOW, span = hi - lo || 1;
     const ticks = []; const step = span > 80 ? 25 : span > 40 ? 10 : 5; for (let y = Math.ceil(lo / step) * step; y <= hi; y += step) ticks.push(y);
@@ -119,11 +155,14 @@
       <div class="facts"><div><span>Founded</span><b>${m.f}</b></div><div><span>${m.d ? "Ended" : "Status"}</span><b>${m.d || "Still making cars"}</b></div><div><span>Headquarters</span><b>${esc(m.hq)}</b></div><div><span>Owner</span><b>${esc(m.owner)}</b></div></div>
       <div class="chips" style="margin-bottom:18px">${m.t.map(t => `<a class="chip" href="index.html?tag=${t}">${TAGS[t]}</a>`).join("")}<a class="chip" href="index.html?country=${m.c}">More from ${esc(country(m.c))}</a><a class="chip" href="globe.html#${m.c}">See on the globe</a></div>
       <h3>Famous models</h3>
-      <div class="timeline">${ms.map(x => `<div class="tl-row"><div class="tl-name"><span class="tl-art">${CarArt.model(m, x[0], x[3], x[1])}</span>${esc(x[0])}<small>${esc(x[3])} · ${years(x[1], x[2])}</small></div>
+      <div class="timeline">${ms.map(x => `<div class="tl-row"><div class="tl-name"><span class="tl-art">${CarArt.model(m, x[0], x[3], x[1])}</span>${esc(x[0])}<small>${esc(x[3])} · ${years(x[1], x[2])}</small><small>${engTags(engOf(m, x[0]))}</small></div>
         <div class="tl-track"><div class="tl-bar${x[2] ? "" : " on"}" style="left:${(x[1] - lo) / span * 100}%;width:${Math.max(1.2, ((x[2] || hi) - x[1]) / span * 100)}%"></div></div></div>`).join("")}</div>
       <div class="tl-axis">${ticks.map(t => `<span>${t}</span>`).join("")}</div>
       <p class="muted" style="font-size:12.5px;margin-top:14px">Some models had breaks in production or were sold under other names in some countries. A green dot means the model is still made.</p>
       <p><a href="https://en.wikipedia.org/wiki/Special:Search?search=${encodeURIComponent(m.n + " (automobile)")}" target="_blank" rel="noopener">Read more about ${esc(m.n)} on Wikipedia ↗</a></p>
+      <section class="repair" id="repair"><h3>Parts, repairs and maintenance</h3>
+        <label class="muted" style="font-size:13px">Model <select id="rmodel"><option value="">Any ${esc(m.n)}</option>${ms.map(x => `<option${x[0] === pickModel ? " selected" : ""}>${esc(x[0])}</option>`).join("")}</select></label>
+        <div id="rbody">${repairHtml(m, pickModel)}</div></section>
       <div id="allm"><h3>Every model on record</h3><p class="muted">Loading…</p></div>`;
     loadAll().then(() => {
       const box = $("#allm"), list = (ALL_MODELS[m.id] || []).slice().sort((a, b) => (a[2] || 9999) - (b[2] || 9999) || a[0].localeCompare(b[0]));
@@ -136,7 +175,9 @@
       const draw = q => { q = q.toLowerCase(); $("#allrows").innerHTML = list.filter(x => !q || x[0].toLowerCase().includes(q)).map(x => `<tr><td class="thumb">${CarArt.model(m, x[0], "", x[2])}</td><td>${esc(x[0])}</td><td>${yr(x[2], x[3]) || '<span class="muted">—</span>'}</td><td><a href="${wdLink(x[1])}" target="_blank" rel="noopener">Read ↗</a></td></tr>`).join("") || `<tr><td colspan="4" class="muted">No match.</td></tr>`; };
       draw(""); $("#allq").addEventListener("input", e => draw(e.target.value.trim()));
     }, () => { const box = $("#allm"); if (box) box.innerHTML = ""; });
+    $("#rmodel").addEventListener("change", e => { $("#rbody").innerHTML = repairHtml(m, e.target.value); });
     modal.hidden = false; document.body.classList.add("modal-open"); modal.querySelector(".close").focus();
+    if (pickModel) setTimeout(() => $("#repair").scrollIntoView({ block: "start" }), 50);
   }
   function closeMake() { modal.hidden = true; document.body.classList.remove("modal-open"); if (location.hash.startsWith("#make=")) history.replaceState(null, "", location.pathname + location.search); }
   modal.addEventListener("click", e => { if (e.target === modal || e.target.closest(".close")) closeMake(); });
@@ -147,7 +188,7 @@
     const tr = v.closest("tr"), open = tr.nextElementSibling && tr.nextElementSibling.classList.contains("vrow");
     if (open) { tr.nextElementSibling.remove(); v.setAttribute("aria-expanded", "false"); v.textContent = v.textContent.replace("▴", "▾"); return; }
     const make = byId[v.dataset.make], name = v.dataset.name, list = versionsFor(make, name);
-    tr.insertAdjacentHTML("afterend", `<tr class="vrow"><td colspan="7">${versionsHtml(make, name, list, "")}</td></tr>`);
+    tr.insertAdjacentHTML("afterend", `<tr class="vrow"><td colspan="8">${versionsHtml(make, name, list, "")}</td></tr>`);
     v.setAttribute("aria-expanded", "true"); v.textContent = v.textContent.replace("▾", "▴");
   });
   $("#results").addEventListener("change", e => {
@@ -155,16 +196,19 @@
     const row = s.closest("tr.vrow"), v = row.previousElementSibling.querySelector(".vbtn"), make = byId[v.dataset.make];
     row.firstElementChild.innerHTML = versionsHtml(make, v.dataset.name, versionsFor(make, v.dataset.name), s.value);
   });
-  function fromHash() { const h = location.hash.match(/^#make=([\w-]+)/); if (h) openMake(h[1]); else if (!modal.hidden) closeMake(); }
+  function fromHash() {
+    const h = location.hash.match(/^#make=([\w-]+)(?:&model=([^&]*))?/);
+    if (h) openMake(h[1], h[2] ? decodeURIComponent(h[2]) : ""); else if (!modal.hidden) closeMake();
+  }
   window.addEventListener("hashchange", fromHash);
 
   // controls
   function syncUrl() {
-    const p = new URLSearchParams(); if (st.view === "models") p.set("view", "models"); if (st.view === "models" && st.scope === "all") p.set("scope", "all"); if (st.q) p.set("q", st.q); if (st.country) p.set("country", st.country); if (st.tag) p.set("tag", st.tag); if (st.year) p.set("year", st.year);
+    const p = new URLSearchParams(); if (st.view === "models") p.set("view", "models"); if (st.view === "models" && st.scope === "all") p.set("scope", "all"); if (st.q) p.set("q", st.q); if (st.country) p.set("country", st.country); if (st.tag) p.set("tag", st.tag); if (st.year) p.set("year", st.year); if (st.engine) p.set("engine", st.engine);
     history.replaceState(null, "", location.pathname + (p.toString() ? "?" + p : "") + location.hash);
   }
   $("#view").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; st.view = b.dataset.v; syncUrl(); render(); });
   $("#q").addEventListener("input", e => { st.q = e.target.value.trim(); syncUrl(); render(); });
-  ["region", "country", "tag", "status", "sort", "scope", "year"].forEach(k => $("#" + k).addEventListener("change", e => { st[k] = e.target.value; st.limit = 300; syncUrl(); render(); }));
+  ["region", "country", "tag", "status", "sort", "scope", "year", "engine"].forEach(k => $("#" + k).addEventListener("change", e => { st[k] = e.target.value; st.limit = 300; syncUrl(); render(); }));
   render(); fromHash();
 })();
