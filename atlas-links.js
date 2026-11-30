@@ -13,7 +13,7 @@
   // [site, path, title, why it is related]
   const L = {
     "cars:catalogue": [["know", K("country"), "Countries of the world", "Capitals, languages, currencies and population of the countries these cars come from"], ["money", "index.html#catalogue", "Money of every country", "The coins and banknotes of each car-making country"], ["know", K("invention"), "Inventions", "The inventions that made the car possible"]],
-    "cars:globe": [["money", "globe.html", "Currency globe", "The same globe, showing the money of each country"], ["know", K("country"), "Countries of the world", "Facts about every country"], ["know", K("city"), "Cities", "The world's biggest cities"]],
+    "cars:globe": [["know", "globe.html", "World explorer", "Click any country for its facts, history and people"], ["money", "globe.html", "Currency globe", "The same globe, showing the money of each country"], ["know", K("country"), "Countries of the world", "Facts about every country"], ["know", K("city"), "Cities", "The world's biggest cities"]],
     "cars:compare": [["know", K("law"), "Laws of physics", "Speed, force and energy: the equations behind a race"], ["know", K("unit"), "Units of measurement", "Horsepower, kilowatts, newton metres and more"]],
     "cars:roads": [["know", K("mountain"), "Mountains", "The peaks many of these routes cross"], ["know", K("park"), "National parks", "Parks to visit along the way"], ["know", K("natural"), "Waterfalls, glaciers and caves", "Natural wonders near the road"], ["money", "index.html#catalogue", "Money for your trip", "The currency of every country on the route"]],
     "cars:famous": [["media", K("film"), "Movies", "The films these cars starred in"], ["media", K("tv"), "TV series", "Shows with famous cars"], ["media", K("videogame"), "Video games", "Racing and driving games"], ["media", K("character"), "Fictional characters", "The heroes who drove them"]],
@@ -23,7 +23,7 @@
     "cars:history": [["know", "timeline.html", "History timeline", "What else happened in each century"], ["know", K("inventor"), "Inventors", "The people behind the inventions"], ["money", "article-history-of-money.html", "The history of money", "Another story of human invention"]],
     "cars:motorsport": [["know", K("sport"), "Sports", "Motorsport and every other sport"], ["know", K("city"), "Cities", "The cities that host the big races"], ["media", K("film"), "Movies", "Racing films and more"]],
     "money:index": [["know", K("country"), "Countries of the world", "Capitals, languages and population of every country"], ["cars", "index.html", "Cars of every country", "The car makes of each country"], ["know", "timeline.html", "History timeline", "Money's history alongside world history"]],
-    "money:globe": [["cars", "globe.html", "Car globe", "The same globe, showing each country's car makes"], ["know", K("country"), "Countries of the world", "Facts about every country"]],
+    "money:globe": [["know", "globe.html", "World explorer", "Click any country for its facts, history and people"], ["cars", "globe.html", "Car globe", "The same globe, showing each country's car makes"], ["know", K("country"), "Countries of the world", "Facts about every country"]],
     "money:commemorative": [["know", "timeline.html", "History timeline", "The events these coins and notes celebrate"], ["know", K("scientist"), "Scientists", "Many commemoratives honour scientists"], ["know", K("war"), "Wars", "Anniversaries of wars and peace"], ["media", K("painting"), "Paintings", "Famous artworks, often shown on money"]],
     "money:metals": [["know", "elements.html", "Periodic table", "Gold, silver, platinum and every other element"], ["know", K("mineral"), "Minerals and rocks", "Gemstones and minerals in detail"]],
     "money:fictional": [["media", K("film"), "Movies", "The films these currencies come from"], ["media", K("book"), "Books", "Novels with their own money"], ["media", K("videogame"), "Video games", "Game currencies"], ["media", K("character"), "Fictional characters", "The characters who spend it"]],
@@ -56,7 +56,7 @@
     "media:website": [["know", K("resource"), "Learning websites", "Encyclopedias, dictionaries and digital libraries"]],
     "media:years": [["know", "timeline.html", "History timeline", "What happened in the world that century"]],
     "media:quiz": [["know", "quiz.html", "Knowledge quizzes", "Element symbols, history and formulas"]],
-    "know:index": [["cars", "index.html", "World Car Atlas", "Every car make and model"], ["money", "index.html", "World Money Atlas", "Every currency, coin and banknote"], ["media", "index.html", "World Media Atlas", "Every famous book, film, game and song"]],
+    "know:index": [["cars", "globe.html", "Car globe", "Every country's car makes on a spinning globe"], ["cars", "index.html", "World Car Atlas", "Every car make and model"], ["money", "index.html", "World Money Atlas", "Every currency, coin and banknote"], ["media", "index.html", "World Media Atlas", "Every famous book, film, game and song"]],
     "know:machine": [["cars", "vehicles.html", "Every kind of vehicle", "Cars, trucks, planes, ships and more"], ["cars", "parts.html", "How a car works", "Engines, gearboxes, brakes and tyres"], ["cars", "motorsport.html", "Motorsport", "The fastest machines on Earth"]],
     "know:tool": [["cars", "parts.html", "Car parts", "The parts and tools of a car"]],
     "know:instrument": [["cars", "space.html", "Spacecraft", "Telescopes and instruments in space"]],
@@ -96,6 +96,7 @@
     "know:timeline": [["money", "article-history-of-money.html", "The history of money", "Money through the centuries"], ["cars", "history.html", "History of the car", "From the first engines to today"]],
     "know:elements": [["money", "metals.html", "Gold and gems", "Precious metals as money"]],
     "know:learn-online": [["media", "index.html", "World Media Atlas", "Famous books, films and documentaries"]],
+    "know:globe": [["money", "globe.html", "Currency globe", "The money of every country on a globe"], ["cars", "globe.html", "Car globe", "The car makes of every country on a globe"]],
     "know:quiz": [["media", "quiz.html", "Which came first? (media)", "A quiz about films, games and albums"]]
   };
   const file = (location.pathname.split("/").pop() || "index.html").replace(/\.html$/, "") || "index";
