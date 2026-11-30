@@ -1,0 +1,130 @@
+/* World Atlas family: links each page to the matching pages of the other atlases, plus a family bar in the footer.
+   Same file on all four sites; the <script> tag says which site it is on: <script src="atlas-links.js" data-site="money|cars|media|know" defer> */
+(function () {
+  "use strict";
+  const me = (document.currentScript && document.currentScript.dataset.site) || "";
+  const S = {
+    money: ["https://www.worldmoneyatlas.com/", "💰", "World Money Atlas", "Coins, banknotes, gold and finance"],
+    cars: ["https://world-car-atlas.vercel.app/", "🚗", "World Car Atlas", "Every car, vehicle and spacecraft"],
+    media: ["https://world-media-atlas.vercel.app/", "🎬", "World Media Atlas", "Books, films, games, music and creators"],
+    know: ["https://world-knowledge-atlas.vercel.app/", "🧠", "World Knowledge Atlas", "Maths, science, history, languages and more"]
+  };
+  const K = k => "browse.html?kind=" + k;
+  // [site, path, title, why it is related]
+  const L = {
+    "cars:catalogue": [["know", K("country"), "Countries of the world", "Capitals, languages, currencies and population of the countries these cars come from"], ["money", "index.html#catalogue", "Money of every country", "The coins and banknotes of each car-making country"], ["know", K("invention"), "Inventions", "The inventions that made the car possible"]],
+    "cars:globe": [["money", "globe.html", "Currency globe", "The same globe, showing the money of each country"], ["know", K("country"), "Countries of the world", "Facts about every country"], ["know", K("city"), "Cities", "The world's biggest cities"]],
+    "cars:compare": [["know", K("law"), "Laws of physics", "Speed, force and energy: the equations behind a race"], ["know", K("unit"), "Units of measurement", "Horsepower, kilowatts, newton metres and more"]],
+    "cars:roads": [["know", K("mountain"), "Mountains", "The peaks many of these routes cross"], ["know", K("park"), "National parks", "Parks to visit along the way"], ["know", K("natural"), "Waterfalls, glaciers and caves", "Natural wonders near the road"], ["money", "index.html#catalogue", "Money for your trip", "The currency of every country on the route"]],
+    "cars:famous": [["media", K("film"), "Movies", "The films these cars starred in"], ["media", K("tv"), "TV series", "Shows with famous cars"], ["media", K("videogame"), "Video games", "Racing and driving games"], ["media", K("character"), "Fictional characters", "The heroes who drove them"]],
+    "cars:vehicles": [["know", K("machine"), "Machines and engines", "How engines and machines work"], ["know", K("invention"), "Inventions", "When each kind of vehicle was invented"], ["know", K("tool"), "Tools", "The tools used to build and fix them"]],
+    "cars:space": [["know", K("planet"), "Planets and moons", "The worlds these spacecraft visited"], ["know", K("star"), "Stars", "Famous stars"], ["know", K("galaxy"), "Galaxies and nebulae", "What space telescopes look at"], ["know", K("scientist"), "Scientists", "The astronomers and physicists behind space travel"]],
+    "cars:parts": [["know", K("machine"), "Machines and engines", "Engines, gearboxes and other machines"], ["know", K("law"), "Laws of physics", "Friction, torque and thermodynamics"], ["know", "elements.html", "Periodic table", "The metals and materials cars are made of"]],
+    "cars:history": [["know", "timeline.html", "History timeline", "What else happened in each century"], ["know", K("inventor"), "Inventors", "The people behind the inventions"], ["money", "article-history-of-money.html", "The history of money", "Another story of human invention"]],
+    "cars:motorsport": [["know", K("sport"), "Sports", "Motorsport and every other sport"], ["know", K("city"), "Cities", "The cities that host the big races"], ["media", K("film"), "Movies", "Racing films and more"]],
+    "money:index": [["know", K("country"), "Countries of the world", "Capitals, languages and population of every country"], ["cars", "index.html", "Cars of every country", "The car makes of each country"], ["know", "timeline.html", "History timeline", "Money's history alongside world history"]],
+    "money:globe": [["cars", "globe.html", "Car globe", "The same globe, showing each country's car makes"], ["know", K("country"), "Countries of the world", "Facts about every country"]],
+    "money:commemorative": [["know", "timeline.html", "History timeline", "The events these coins and notes celebrate"], ["know", K("scientist"), "Scientists", "Many commemoratives honour scientists"], ["know", K("war"), "Wars", "Anniversaries of wars and peace"], ["media", K("painting"), "Paintings", "Famous artworks, often shown on money"]],
+    "money:metals": [["know", "elements.html", "Periodic table", "Gold, silver, platinum and every other element"], ["know", K("mineral"), "Minerals and rocks", "Gemstones and minerals in detail"]],
+    "money:fictional": [["media", K("film"), "Movies", "The films these currencies come from"], ["media", K("book"), "Books", "Novels with their own money"], ["media", K("videogame"), "Video games", "Game currencies"], ["media", K("character"), "Fictional characters", "The characters who spend it"]],
+    "money:crypto": [["know", K("algorithm"), "Algorithms", "The maths behind cryptography and blockchains"], ["know", K("mathematician"), "Mathematicians", "The people who invented modern cryptography"]],
+    "money:finance": [["know", K("ideology"), "Ideologies", "Capitalism, socialism and other ideas about the economy"], ["know", "timeline.html", "History timeline", "Crises and booms in world history"], ["know", K("country"), "Countries of the world", "Population and currency of every country"]],
+    "money:articles": [["know", "timeline.html", "History timeline", "World history century by century"], ["know", K("empire"), "Empires", "The empires that minted the first coins"]],
+    "money:article-history-of-money": [["know", "timeline.html", "History timeline", "World history century by century"], ["know", K("empire"), "Empires", "The empires that minted the first coins"], ["know", K("civilization"), "Civilizations", "Ancient cultures and their trade"]],
+    "money:article-gold-standard": [["know", "elements.html", "Periodic table", "Gold is element 79"], ["know", K("economist"), "Economists", "The thinkers on both sides"], ["money", "finance.html", "Finance and economics", "Central banks and crises"]],
+    "money:article-polymer-banknotes": [["know", K("invention"), "Inventions", "Other inventions that changed daily life"]],
+    "money:article-spot-a-fake-banknote": [["know", K("invention"), "Inventions", "Printing and security inventions"]],
+    "media:index": [["know", "learn-online.html", "Learn online", "The best free courses, books and educational channels"], ["cars", "famous.html", "Famous cars", "Cars from films, TV and games"], ["money", "fictional.html", "Fictional money", "Money from films, books and games"]],
+    "media:film": [["cars", "famous.html", "Famous cars from films", "The cars that starred on screen"], ["money", "fictional.html", "Fictional money", "Currencies from films"]],
+    "media:tv": [["cars", "famous.html", "Famous cars from TV", "The cars that starred on screen"], ["money", "fictional.html", "Fictional money", "Currencies from TV"]],
+    "media:videogame": [["cars", "famous.html", "Cars from video games", "Famous game cars"], ["money", "fictional.html", "Game currencies", "Money from video games"]],
+    "media:character": [["cars", "famous.html", "Famous fictional cars", "What these characters drive"], ["money", "fictional.html", "Fictional money", "What they pay with"]],
+    "media:actor": [["cars", "famous.html", "Famous cars from films", "Cars that shared the screen with them"]],
+    "media:director": [["cars", "famous.html", "Famous cars from films", "Cars that starred in famous films"]],
+    "media:book": [["know", "learn-online.html", "Free books online", "Project Gutenberg, Open Library and more"], ["know", K("language"), "Languages", "The languages these books were written in"], ["money", "fictional.html", "Fictional money", "Currencies from novels"]],
+    "media:comic": [["money", "fictional.html", "Fictional money", "Currencies from comics"], ["know", K("script"), "Writing systems", "The scripts used around the world"]],
+    "media:writer": [["know", K("philosopher"), "Philosophers", "Thinkers who also wrote great books"], ["know", K("language"), "Languages", "The languages of world literature"]],
+    "media:painting": [["know", K("artmovement"), "Art movements", "Impressionism, cubism and more"], ["know", K("museum"), "Museums", "The museums that hold them"], ["money", "commemorative.html", "Art on money", "Commemorative coins and notes"]],
+    "media:sculpture": [["know", K("artmovement"), "Art movements", "Styles through history"], ["know", K("museum"), "Museums", "Where to see them"]],
+    "media:painter": [["know", K("artmovement"), "Art movements", "The movements these artists led"], ["know", K("museum"), "Museums", "Where their works are"]],
+    "media:album": [["know", K("musicinstrument"), "Musical instruments", "The instruments behind the music"]],
+    "media:song": [["know", K("musicinstrument"), "Musical instruments", "The instruments behind the music"]],
+    "media:singer": [["know", K("musicinstrument"), "Musical instruments", "The instruments they play"]],
+    "media:band": [["know", K("musicinstrument"), "Musical instruments", "Guitars, drums, keyboards and more"]],
+    "media:youtuber": [["know", "learn-online.html", "Educational channels", "The best channels for learning"]],
+    "media:web": [["know", "learn-online.html", "Learn online", "Educational videos and courses"]],
+    "media:website": [["know", K("resource"), "Learning websites", "Encyclopedias, dictionaries and digital libraries"]],
+    "media:years": [["know", "timeline.html", "History timeline", "What happened in the world that century"]],
+    "media:quiz": [["know", "quiz.html", "Knowledge quizzes", "Element symbols, history and formulas"]],
+    "know:index": [["cars", "index.html", "World Car Atlas", "Every car make and model"], ["money", "index.html", "World Money Atlas", "Every currency, coin and banknote"], ["media", "index.html", "World Media Atlas", "Every famous book, film, game and song"]],
+    "know:machine": [["cars", "vehicles.html", "Every kind of vehicle", "Cars, trucks, planes, ships and more"], ["cars", "parts.html", "How a car works", "Engines, gearboxes, brakes and tyres"], ["cars", "motorsport.html", "Motorsport", "The fastest machines on Earth"]],
+    "know:tool": [["cars", "parts.html", "Car parts", "The parts and tools of a car"]],
+    "know:instrument": [["cars", "space.html", "Spacecraft", "Telescopes and instruments in space"]],
+    "know:invention": [["cars", "history.html", "History of the car", "One of the biggest inventions"], ["money", "article-history-of-money.html", "The history of money", "The invention of coins and banknotes"]],
+    "know:inventor": [["cars", "history.html", "History of the car", "The inventors of the automobile"]],
+    "know:element": [["money", "metals.html", "Gold and gems", "Precious metals and gemstones as money"]],
+    "know:mineral": [["money", "metals.html", "Gold and gems", "Gemstones and precious metals"]],
+    "know:country": [["money", "index.html#catalogue", "Money of every country", "Coins and banknotes"], ["cars", "globe.html", "Car makes by country", "Each country's cars on a globe"], ["money", "globe.html", "Currency globe", "Each country's currency on a globe"]],
+    "know:city": [["cars", "roadtrips.html", "Famous road trips", "Drive between the great cities"]],
+    "know:mountain": [["cars", "roadtrips.html", "Famous road trips", "Mountain passes and scenic roads"]],
+    "know:park": [["cars", "roadtrips.html", "Famous road trips", "Drive to the great parks"]],
+    "know:natural": [["cars", "roadtrips.html", "Famous road trips", "Routes past natural wonders"]],
+    "know:desert": [["cars", "roadtrips.html", "Famous road trips", "Desert crossings"]],
+    "know:island": [["cars", "roadtrips.html", "Famous road trips", "Island and coastal roads"]],
+    "know:planet": [["cars", "space.html", "Spacecraft", "Probes, landers and rovers that visited them"]],
+    "know:star": [["cars", "space.html", "Spacecraft", "Space telescopes that study the stars"]],
+    "know:galaxy": [["cars", "space.html", "Spacecraft", "Space telescopes and probes"]],
+    "know:smallbody": [["cars", "space.html", "Spacecraft", "Missions to asteroids and comets"]],
+    "know:constellation": [["cars", "space.html", "Spacecraft", "Machines that left the Earth"]],
+    "know:sport": [["cars", "motorsport.html", "Motorsport", "Racing drivers and circuits"]],
+    "know:war": [["money", "commemorative.html", "Commemorative money", "Coins and notes that mark wars and peace"], ["money", "article-history-of-money.html", "The history of money", "How wars changed money"]],
+    "know:empire": [["money", "article-history-of-money.html", "The history of money", "The first coins and the empires that made them"], ["money", "index.html#catalogue", "Money of every country", "Today's coins and notes"]],
+    "know:civilization": [["money", "article-history-of-money.html", "The history of money", "Money in ancient civilizations"]],
+    "know:period": [["money", "article-history-of-money.html", "The history of money", "Money through the ages"]],
+    "know:ideology": [["money", "finance.html", "Finance and economics", "Economists, central banks and crises"]],
+    "know:school": [["money", "finance.html", "Economic theories", "Schools of economic thought"]],
+    "know:mathematician": [["money", "crypto.html", "Digital currencies", "Cryptography and blockchains"]],
+    "know:algorithm": [["money", "crypto.html", "Digital currencies", "The algorithms behind cryptocurrencies"]],
+    "know:artmovement": [["media", K("painting"), "Paintings", "Famous paintings from every movement"], ["media", K("painter"), "Painters and artists", "The artists themselves"]],
+    "know:museum": [["media", K("painting"), "Paintings", "Famous paintings and where they hang"], ["media", K("sculpture"), "Sculptures", "Famous sculptures"]],
+    "know:musicinstrument": [["media", K("singer"), "Singers and musicians", "The people who play them"], ["media", K("album"), "Music albums", "Famous albums"]],
+    "know:language": [["media", K("book"), "Books", "Great books in every language"]],
+    "know:philosopher": [["media", K("writer"), "Writers", "Novelists, poets and playwrights"], ["media", K("book"), "Books", "Famous books, including philosophy"]],
+    "know:resource": [["media", K("website"), "Websites and apps", "Other famous websites"]],
+    "know:library": [["media", K("book"), "Books", "Famous books"]],
+    "know:law": [["cars", "compare.html", "Compare and race cars", "Physics in action"]],
+    "know:timeline": [["money", "article-history-of-money.html", "The history of money", "Money through the centuries"], ["cars", "history.html", "History of the car", "From the first engines to today"]],
+    "know:elements": [["money", "metals.html", "Gold and gems", "Precious metals as money"]],
+    "know:learn-online": [["media", "index.html", "World Media Atlas", "Famous books, films and documentaries"]],
+    "know:quiz": [["media", "quiz.html", "Which came first? (media)", "A quiz about films, games and albums"]]
+  };
+  const file = (location.pathname.split("/").pop() || "index.html").replace(/\.html$/, "") || "index";
+  const P = new URLSearchParams(location.search), kind = P.get("kind") || P.get("list") || "";
+  const PAGE = { index: me === "cars" ? "catalogue" : "index", roadtrips: "roads" };
+  let page = PAGE[file] || file;
+  if (me === "cars" && P.get("view") === "models") page = "catalogue";
+  const key = me + ":" + (file === "browse" ? kind : page);
+  const links = (L[key] || []).filter(l => S[l[0]]);
+  const css = `.atl-box{max-width:1240px;margin:36px auto 0;padding:18px 20px;border-radius:18px;border:1px solid rgba(128,128,160,.28);background:rgba(128,128,160,.08);color:inherit;font-family:inherit;box-sizing:border-box}
+.atl-box h2{margin:0 0 4px;font-size:19px}.atl-box>p{margin:0 0 12px;opacity:.75;font-size:13.5px}
+.atl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.atl-link{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;text-decoration:none;color:inherit;border:1px solid rgba(128,128,160,.25);background:rgba(128,128,160,.06);transition:transform .15s,border-color .15s}
+.atl-link:hover{transform:translateY(-2px);border-color:rgba(128,160,255,.8)}.atl-link i{font-style:normal;font-size:24px;line-height:1}.atl-link b{display:block;font-size:14.5px}.atl-link small{display:block;opacity:.75;font-size:12.5px;margin-top:2px}.atl-link em{display:block;font-style:normal;font-size:11.5px;opacity:.6;margin-top:4px}
+.atl-fam{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:center;padding:14px 16px 4px;margin-top:14px;border-top:1px solid rgba(128,128,160,.22);font-size:13px}
+.atl-fam span{opacity:.7}.atl-fam a{color:inherit;text-decoration:none;opacity:.9}.atl-fam a:hover{text-decoration:underline}.atl-fam a.me{font-weight:700;opacity:1}
+@media(max-width:600px){.atl-box{margin:28px 12px 0}}`;
+  function run() {
+    if (document.getElementById("atl-css")) return;
+    const st = document.createElement("style"); st.id = "atl-css"; st.textContent = css; document.head.appendChild(st);
+    const foot = document.querySelector("footer");
+    if (links.length) {
+      const box = document.createElement("section"); box.className = "atl-box"; box.setAttribute("aria-label", "Related pages on our other atlases");
+      box.innerHTML = `<h2>More on our other atlases</h2><p>Related pages on the rest of the World Atlas family.</p><div class="atl-grid">${links.map(l => `<a class="atl-link" href="${S[l[0]][0]}${l[1]}"><i>${S[l[0]][1]}</i><span><b>${l[2]}</b><small>${l[3]}</small><em>${S[l[0]][2]}</em></span></a>`).join("")}</div>`;
+      const main = document.querySelector("main");
+      if (main) main.appendChild(box); else if (foot) foot.parentNode.insertBefore(box, foot); else document.body.appendChild(box);
+    }
+    if (foot) { const fam = document.createElement("div"); fam.className = "atl-fam"; fam.innerHTML = `<span>The World Atlas family:</span>` + Object.entries(S).map(([k, s]) => `<a href="${s[0]}" class="${k === me ? "me" : ""}" title="${s[3]}">${s[1]} ${s[2]}</a>`).join(""); foot.appendChild(fam); }
+  }
+  // the car and knowledge sites build their footer with JavaScript, so wait until the page has finished loading
+  if (document.readyState === "complete") run(); else window.addEventListener("load", run);
+})();
