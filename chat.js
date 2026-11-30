@@ -47,7 +47,7 @@
     if (!cfg.repoId || !cfg.categoryId) { g.innerHTML = '<p class="wnote" style="padding-top:12px">Visitor chat is being set up and will open here soon.</p>'; return; }
     var s = document.createElement("script"); s.src = "https://giscus.app/client.js"; s.async = true; s.crossOrigin = "anonymous";
     var a = { repo: cfg.repo, "repo-id": cfg.repoId, category: cfg.category || "General", "category-id": cfg.categoryId, mapping: "specific", term: scope === "general" ? "General chat" : "Tab: " + pageKey(),
-      strict: "1", "reactions-enabled": "1", "emit-metadata": "0", "input-position": "top", theme: "transparent_dark", lang: "en", loading: "lazy" };
+      strict: "1", "reactions-enabled": "1", "emit-metadata": "0", "input-position": "top", theme: "transparent_dark", lang: "en" };
     Object.keys(a).forEach(function (k) { s.setAttribute("data-" + k, a[k]); }); g.appendChild(s);
   }
   box.querySelector(".wform").addEventListener("submit", function (e) {
