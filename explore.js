@@ -34,7 +34,7 @@
     const i = fields(kind).find(f => f[0] === st.by)[1], tally = {};
     L.forEach(x => val(x, i).split("|").filter(Boolean).forEach(v => tally[v] = (tally[v] || 0) + 1));
     const G = Object.entries(tally).sort((a, b) => i === -1 ? b[0].localeCompare(a[0]) : b[1] - a[1]).slice(0, 250);
-    $("#xpv").innerHTML = `<option value="">All ${esc(st.by.toLowerCase())}s</option>` + G.map(([v, n]) => `<option value="${esc(v)}"${v === st.v ? " selected" : ""}>${esc(v)} (${n})</option>`).join("");
+    $("#xpv").innerHTML = `<option value="">Any ${esc(st.by.toLowerCase())}</option>` + G.map(([v, n]) => `<option value="${esc(v)}"${v === st.v ? " selected" : ""}>${esc(v)} (${n})</option>`).join("");
   }
   function card(x, r) {
     const K = KS[kind], meta = [first(x[10]), first(x[8]), K[3] && x[7] ? fmt(x[7]) + (K[4] || "") : first(x[9])].filter((v, i, a) => v && a.indexOf(v) === i).slice(0, 2);
