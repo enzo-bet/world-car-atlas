@@ -521,3 +521,4 @@ body { top: 0 !important; }
 .vbody { padding: 12px 14px 14px; display: flex; flex-direction: column; flex: 1; }
 .vbody h3 { margin: 0 0 4px; font-size: 16px; }
 .vbody .flinks { padding-top: 10px; }
+.prose-page { max-width: 820px; } .prose-page h2 { margin-top: 28px; } .prose-page p, .prose-page li { line-height: 1.65; }
