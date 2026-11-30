@@ -3,13 +3,13 @@
   "use strict";
   const { esc } = CA, $ = s => document.querySelector(s);
   const P = new URLSearchParams(location.search);
-  const st = { type: VEH_TYPES[P.get("type")] ? P.get("type") : "aircraft", q: "", sub: "", country: "", sort: "s", photo: true, limit: 60 };
+  const st = { type: VEH_TYPES[P.get("type")] ? P.get("type") : "aircraft", q: "", sub: "", country: "", sort: "n", photo: true, limit: 60 };
   const ICONS = { truck: "🚚", bus: "🚌", motorcycle: "🏍️", bicycle: "🚲", tractor: "🚜", military: "🪖", train: "🚂", tram: "🚋", aircraft: "✈️", ship: "🚢", submarine: "🌊", space: "🚀", construction: "🏗️", emergency: "🚒", special: "🛷" };
   const loaded = {};
   // [name, qid, maker, country, year, photo, enwiki, sitelinks, heli]
   const load = t => loaded[t] || (loaded[t] = new Promise((ok, bad) => { const s = document.createElement("script"); s.src = "data-veh-" + t + ".js"; s.onload = ok; s.onerror = bad; document.head.appendChild(s); }));
-  $("#vtypes").innerHTML = Object.entries(VEH_TYPES).map(([k, v]) => `<button type="button" data-t="${k}"><span>${ICONS[k] || "🚘"}</span><b>${esc(v.n)}</b><small>${v.count.toLocaleString("en")}</small></button>`).join("") +
-    `<a href="index.html"><span>🚗</span><b>Cars</b><small>The catalogue</small></a>`;
+  $("#vtypes").innerHTML = Object.entries(VEH_TYPES).sort((a, b) => a[1].n.localeCompare(b[1].n)).map(([k, v]) => `<button type="button" data-t="${k}"><span>${ICONS[k] || "🚘"}</span><b>${esc(v.n)}</b><small>${v.count.toLocaleString("en")}</small></button>`).join("") +
+    `<a href="space.html"><span>🚀</span><b>Space page</b><small>Spacecraft by kind</small></a><a href="index.html"><span>🚗</span><b>Cars</b><small>The catalogue</small></a>`;
   const link = x => x[6] ? "https://en.wikipedia.org/wiki/" + encodeURIComponent(x[6].replace(/ /g, "_")) : "https://www.wikidata.org/wiki/Q" + x[1];
 
   function setType(t) {
@@ -31,7 +31,7 @@
     const q = st.q.toLowerCase();
     let list = all.filter(x => (!st.photo || x[5]) && (!st.country || x[3] === st.country) && (!st.sub || (st.sub === "heli" ? x[8] : !x[8])) &&
       (!q || (x[0] + " " + x[2] + " " + x[3]).toLowerCase().includes(q)));
-    if (st.sort === "n") list = list.slice().sort((a, b) => a[0].localeCompare(b[0]));
+    if (st.sort === "n") list = list.slice().sort((a, b) => a[0].localeCompare(b[0], "en", { numeric: true, sensitivity: "base" }));
     else if (st.sort === "y") list = list.filter(x => x[4]).sort((a, b) => a[4] - b[4]);
     else if (st.sort === "-y") list = list.filter(x => x[4]).sort((a, b) => b[4] - a[4]);
     const shown = list.slice(0, st.limit), T = VEH_TYPES[st.type];
@@ -49,7 +49,7 @@
     const wiki = t => "https://en.wikipedia.org/wiki/Special:Search?search=" + encodeURIComponent(t) + "&go=Go";
     const card = f => `<article class="fcar ${f[1]}"><div class="fart">${CarArt.wiki(f[4] || f[3], "", f[0], { label: f[0] })}<span class="fbadge">${f[1] === "real" ? "Real" : "Fiction"}</span><span class="fyear">${f[2]}</span>${f[4] ? `<span class="fnote">Photo: a real ${esc(f[4].replace(/ \(.*\)$/, ""))}, not the one from the story</span>` : ""}</div>
       <div class="fbody"><h3>${esc(f[0])}</h3><p class="fabout">${esc(f[5])}</p><div class="flinks"><a href="${wiki(f[3])}" target="_blank" rel="noopener">📖 Wikipedia</a><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(f[0])}" target="_blank" rel="noopener">▶️ Videos</a></div></div></article>`;
-    const real = fam.filter(f => f[1] === "real"), fic = fam.filter(f => f[1] === "fiction");
+    const az = (a, b) => a[0].replace(/^The /, "").localeCompare(b[0].replace(/^The /, "")), real = fam.filter(f => f[1] === "real").sort(az), fic = fam.filter(f => f[1] === "fiction").sort(az);
     box.innerHTML = `<h2 class="vfam-h">⭐ Famous ${esc(VEH_TYPES[st.type].n.toLowerCase())}</h2>` +
       (real.length ? `<h3 class="fsec-h">Real <span>${real.length}</span></h3><div class="fgridc">${real.map(card).join("")}</div>` : "") +
       (fic.length ? `<h3 class="fsec-h">From fiction <span>${fic.length}</span></h3><div class="fgridc">${fic.map(card).join("")}</div>` : "") +

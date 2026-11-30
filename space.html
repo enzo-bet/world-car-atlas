@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spacecraft · World Car Atlas</title>
+<meta name="description" content="Spacecraft of every kind: crewed capsules and spaceplanes, rockets, landers, rovers, probes, satellites, telescopes and space stations, real and fictional, with photos.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+<meta name="google-adsense-account" content="ca-pub-4542412548451450">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4542412548451450" crossorigin="anonymous"></script>
+</head>
+<body data-page="space">
+<main>
+  <section class="hero space-hero">
+    <p class="kicker">Spacecraft</p>
+    <h1>Machines that <span class="grad">left the Earth</span></h1>
+    <p class="lead">Crewed capsules and spaceplanes, rockets, landers, rovers, probes, satellites, telescopes and space stations, plus the most famous spaceships from fiction. Pick a kind to explore it.</p>
+    <div class="gstats" id="sstats"></div>
+  </section>
+  <section class="psec" style="margin-top:0">
+    <h2>Milestones of the space age</h2>
+    <div class="smiles" id="smiles"></div>
+  </section>
+  <nav class="vtypes" id="stypes" aria-label="Kinds of spacecraft"></nav>
+  <div id="sfam"></div>
+  <div class="toolbar">
+    <input id="sq" type="search" placeholder="Search names, makers, countries…" aria-label="Search spacecraft">
+    <select id="scountry" aria-label="Country"><option value="">All countries</option></select>
+    <select id="ssort" aria-label="Sort"><option value="n">A to Z</option><option value="s">Best known first</option><option value="y">Oldest first</option><option value="-y">Newest first</option></select>
+    <label class="vchk"><input type="checkbox" id="sphoto" checked> Only with photos</label>
+  </div>
+  <p class="count" id="scount"></p>
+  <div class="vgrid2" id="sgrid"></div>
+  <p style="text-align:center;margin-top:18px"><button type="button" class="sysbtn" id="smore" style="--c:var(--accent)" hidden>Show more</button></p>
+  <p class="muted" style="font-size:12.5px;margin-top:20px">Lists from <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a>: every spacecraft, rocket and satellite there with at least one Wikipedia article. Photos are freely licensed pictures from Wikimedia Commons; pictures taken by spacecraft (of planets, the Sun or the sky) are left out so each photo shows the craft itself. Fictional craft are shown with a photo of a real one and say so.</p>
+</main>
+<script src="data-makes.js"></script>
+<script src="data-space-index.js"></script>
+<script src="data-space-famous.js"></script>
+<script src="common.js"></script>
+<script src="lang.js"></script>
+<script src="illustrate.js"></script>
+<script src="space.js"></script>
+</body>
+</html>
