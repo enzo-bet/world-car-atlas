@@ -20,7 +20,7 @@
   function loadAll() {
     if (window.ALL_MODELS) return Promise.resolve();
     const add = src => new Promise((ok, bad) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = bad; document.head.appendChild(s); });
-    return allLoading || (allLoading = Promise.all([add("data-allmodels.js"), add("data-modelimg.js").catch(() => {})]).then(() => Promise.all([add("data-allmodels3.js").catch(() => {}), add("data-modelimg3.js").catch(() => {})])).then(() => { CarArt.upgrade();
+    return allLoading || (allLoading = Promise.all([add("data-allmodels.js"), add("data-modelimg.js").catch(() => {})]).then(() => Promise.all([add("data-allmodels3.js").catch(() => {}), add("data-modelimg3.js").catch(() => {}), add("data-modelimg4.js").catch(() => {})])).then(() => { CarArt.upgrade();
       $("#n-models").textContent = allCount().toLocaleString("en");
     }));
   }
