@@ -4,7 +4,7 @@
   const { esc } = CA, $ = s => document.querySelector(s);
   const P = new URLSearchParams(location.search);
   const st = { type: VEH_TYPES[P.get("type")] ? P.get("type") : "aircraft", q: "", sub: "", country: "", sort: "s", photo: true, limit: 60 };
-  const ICONS = { truck: "🚚", bus: "🚌", motorcycle: "🏍️", bicycle: "🚲", tractor: "🚜", military: "🪖", train: "🚂", tram: "🚋", aircraft: "✈️", ship: "🚢", submarine: "🌊" };
+  const ICONS = { truck: "🚚", bus: "🚌", motorcycle: "🏍️", bicycle: "🚲", tractor: "🚜", military: "🪖", train: "🚂", tram: "🚋", aircraft: "✈️", ship: "🚢", submarine: "🌊", space: "🚀", construction: "🏗️", emergency: "🚒", special: "🛷" };
   const loaded = {};
   // [name, qid, maker, country, year, photo, enwiki, sitelinks, heli]
   const load = t => loaded[t] || (loaded[t] = new Promise((ok, bad) => { const s = document.createElement("script"); s.src = "data-veh-" + t + ".js"; s.onload = ok; s.onerror = bad; document.head.appendChild(s); }));
@@ -22,8 +22,8 @@
       const cs = {}; list.forEach(x => { if (x[3]) cs[x[3]] = (cs[x[3]] || 0) + 1; });
       $("#vcountry").innerHTML = `<option value="">All countries</option>` + Object.keys(cs).sort().map(c => `<option>${esc(c)}</option>`).join("");
       const sub = $("#vsub"); sub.hidden = t !== "aircraft";
-      if (t === "aircraft") sub.innerHTML = `<option value="">Planes and helicopters</option><option value="plane">Planes</option><option value="heli">Helicopters</option>`;
-      render();
+      if (t === "aircraft") sub.innerHTML = `<option value="">All aircraft</option><option value="plane">Planes, gliders and drones</option><option value="heli">Helicopters</option>`;
+      renderFamous(); render();
     }, () => { $("#vcount").textContent = "This list could not load. Check your connection and try again."; });
   }
   function render() {
@@ -42,6 +42,19 @@
         <div class="flinks"><a href="${link(x)}" target="_blank" rel="noopener">📖 ${x[6] ? "Wikipedia" : "Wikidata"}</a><a href="https://commons.wikimedia.org/w/index.php?search=${encodeURIComponent(x[0])}" target="_blank" rel="noopener">📷 More photos</a></div></div>
       </article>`).join("") || `<p class="muted">Nothing matches. Try another word, or untick "Only with photos".</p>`;
     $("#vmore").hidden = list.length <= shown.length;
+  }
+  function renderFamous() {
+    const fam = (typeof FAMOUS_VEH !== "undefined" && FAMOUS_VEH[st.type]) || [], box = $("#vfam");
+    if (!fam.length) { box.innerHTML = ""; return; }
+    const wiki = t => "https://en.wikipedia.org/wiki/Special:Search?search=" + encodeURIComponent(t) + "&go=Go";
+    const card = f => `<article class="fcar ${f[1]}"><div class="fart">${CarArt.wiki(f[4] || f[3], "", f[0], { label: f[0] })}<span class="fbadge">${f[1] === "real" ? "Real" : "Fiction"}</span><span class="fyear">${f[2]}</span>${f[4] ? `<span class="fnote">Photo: a real ${esc(f[4].replace(/ \(.*\)$/, ""))}, not the one from the story</span>` : ""}</div>
+      <div class="fbody"><h3>${esc(f[0])}</h3><p class="fabout">${esc(f[5])}</p><div class="flinks"><a href="${wiki(f[3])}" target="_blank" rel="noopener">📖 Wikipedia</a><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(f[0])}" target="_blank" rel="noopener">▶️ Videos</a></div></div></article>`;
+    const real = fam.filter(f => f[1] === "real"), fic = fam.filter(f => f[1] === "fiction");
+    box.innerHTML = `<h2 class="vfam-h">⭐ Famous ${esc(VEH_TYPES[st.type].n.toLowerCase())}</h2>` +
+      (real.length ? `<h3 class="fsec-h">Real <span>${real.length}</span></h3><div class="fgridc">${real.map(card).join("")}</div>` : "") +
+      (fic.length ? `<h3 class="fsec-h">From fiction <span>${fic.length}</span></h3><div class="fgridc">${fic.map(card).join("")}</div>` : "") +
+      `<h2 class="vfam-h" style="margin-top:30px">All ${esc(VEH_TYPES[st.type].n.toLowerCase())}</h2>`;
+    CarArt.loadWiki(box);
   }
   $("#vtypes").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setType(b.dataset.t); });
   $("#vq").addEventListener("input", e => { st.q = e.target.value.trim(); st.limit = 60; render(); });
