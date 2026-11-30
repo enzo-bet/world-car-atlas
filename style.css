@@ -495,3 +495,29 @@ footer.site .legal { max-width: 1240px; margin: 22px auto 0; padding-top: 16px; 
 .flinks a:hover { border-color: var(--accent); color: var(--accent2); }
 .fcar.fiction .flinks a:hover { border-color: #a77bff; color: #d6c2ff; }
 @media (max-width: 600px) { .fnav { position: static; } .fpart-n { display: none; } }
+/* language menu (Google Translate), same as World Money Atlas */
+.lang-pick { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; padding: 0 4px 0 10px; color: var(--muted); border: 1px solid var(--border); border-radius: 999px; background: var(--surface); transition: border-color .15s; }
+.lang-pick:hover, .lang-pick:focus-within { border-color: var(--accent); color: var(--text); }
+.lang-pick select { padding: 7px 26px 7px 2px; border: 0; background: transparent; color: var(--text); font-size: 13.5px; font-weight: 500; cursor: pointer; box-shadow: none; appearance: none; -webkit-appearance: none; border-radius: 0;
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 13px) 52%, calc(100% - 8px) 52%; background-size: 5px 5px; background-repeat: no-repeat; }
+.lang-pick option { background: var(--surface); color: var(--text); }
+.goog-te-banner-frame, iframe.skiptranslate, .goog-te-balloon-frame, #goog-gt-tt, .goog-tooltip, .goog-te-spinner-pos, .VIpgJd-ZVi9od-ORHb-OEVmcd, .VIpgJd-ZVi9od-aZ2wEe-wOHMyf { display: none !important; }
+body { top: 0 !important; }
+.goog-text-highlight { background: none !important; box-shadow: none !important; }
+@media (max-width: 760px) { .lang-pick select { max-width: 130px; } }
+/* other vehicles */
+.vtypes { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
+.vtypes button, .vtypes a { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--border-soft); background: linear-gradient(180deg, var(--surface), var(--bg2)); color: var(--text); font: inherit; text-align: left; cursor: pointer; text-decoration: none; transition: border-color .15s, transform .15s; }
+.vtypes span { font-size: 24px; } .vtypes b { font-size: 14px; } .vtypes small { color: var(--muted); font-size: 12px; }
+.vtypes button:hover, .vtypes a:hover { transform: translateY(-2px); border-color: var(--accent); }
+.vtypes button.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: linear-gradient(180deg, #2a1d14, var(--bg2)); }
+.vchk { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; color: var(--muted); }
+.vgrid2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+.vcar { background: linear-gradient(180deg, var(--surface), var(--bg2)); border: 1px solid var(--border-soft); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; transition: transform .18s, box-shadow .18s; }
+.vcar:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(0,0,0,.35); }
+.vph { position: relative; display: block; aspect-ratio: 4 / 3; background: #121a28; overflow: hidden; }
+.vph img.carph, .vph .nophoto { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; }
+.vtag { position: absolute; left: 8px; top: 8px; font: 700 11px var(--sans); color: #fff; background: rgba(0,0,0,.55); padding: 3px 8px; border-radius: 999px; }
+.vbody { padding: 12px 14px 14px; display: flex; flex-direction: column; flex: 1; }
+.vbody h3 { margin: 0 0 4px; font-size: 16px; }
+.vbody .flinks { padding-top: 10px; }
