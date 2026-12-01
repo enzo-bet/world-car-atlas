@@ -1,5 +1,5 @@
 /* World Atlas family: links each page to the matching pages of the other atlases, plus a family bar in the footer.
-   Same file on all four sites; the <script> tag says which site it is on: <script src="atlas-links.js" data-site="money|cars|media|know|arch|geo|animal|plant" defer> */
+   Same file on all four sites; the <script> tag says which site it is on: <script src="atlas-links.js" data-site="money|cars|media|know|arch|geo|animal|plant|myth" defer> */
 (function () {
   "use strict";
   const me = (document.currentScript && document.currentScript.dataset.site) || "";
@@ -11,7 +11,8 @@
     arch: ["https://world-architecture-atlas-zeta.vercel.app/", "🏛️", "World Architecture Atlas", "Buildings, houses, monuments and architects"],
     geo: ["https://world-geology-atlas.vercel.app/", "💎", "World Geology Atlas", "Gems, minerals, rocks, volcanoes and earthquakes"],
     animal: ["https://world-animal-atlas.vercel.app/", "🦁", "World Animal Atlas", "Animals, dinosaurs, pets, cryptids and monsters"],
-    plant: ["https://world-plant-atlas.vercel.app/", "🌿", "World Plant Atlas", "Plants, food, herbs, gardens and farming"]
+    plant: ["https://world-plant-atlas.vercel.app/", "🌿", "World Plant Atlas", "Plants, food, herbs, gardens and farming"],
+    myth: ["https://world-myth-atlas.vercel.app/", "🌙", "World Myth Atlas", "Gods, legends, creatures, spirits, the occult and fantasy"]
   };
   const K = k => "browse.html?kind=" + k;
   // [site, path, title, why it is related]
@@ -42,10 +43,10 @@
     "media:film": [["cars", "famous.html", "Famous cars from films", "The cars that starred on screen"], ["money", "fictional.html", "Fictional money", "Currencies from films"]],
     "media:tv": [["cars", "famous.html", "Famous cars from TV", "The cars that starred on screen"], ["money", "fictional.html", "Fictional money", "Currencies from TV"]],
     "media:videogame": [["cars", "famous.html", "Cars from video games", "Famous game cars"], ["money", "fictional.html", "Game currencies", "Money from video games"]],
-    "media:character": [["animal", K("fictionalanimal"), "Fictional animals", "Cartoon and storybook animals"], ["animal", K("monster"), "Monsters", "Kaiju, aliens and creatures"], ["cars", "famous.html", "Famous fictional cars", "What these characters drive"], ["money", "fictional.html", "Fictional money", "What they pay with"]],
+    "media:character": [["myth", K("race"), "Fantasy races and beings", "Elves, orcs and more"], ["animal", K("fictionalanimal"), "Fictional animals", "Cartoon and storybook animals"], ["animal", K("monster"), "Monsters", "Kaiju, aliens and creatures"], ["cars", "famous.html", "Famous fictional cars", "What these characters drive"], ["money", "fictional.html", "Fictional money", "What they pay with"]],
     "media:actor": [["cars", "famous.html", "Famous cars from films", "Cars that shared the screen with them"]],
     "media:director": [["cars", "famous.html", "Famous cars from films", "Cars that starred in famous films"]],
-    "media:book": [["know", "learn-online.html", "Free books online", "Project Gutenberg, Open Library and more"], ["know", K("language"), "Languages", "The languages these books were written in"], ["money", "fictional.html", "Fictional money", "Currencies from novels"]],
+    "media:book": [["myth", K("story"), "Myths, legends and tales", "The oldest stories"], ["know", "learn-online.html", "Free books online", "Project Gutenberg, Open Library and more"], ["know", K("language"), "Languages", "The languages these books were written in"], ["money", "fictional.html", "Fictional money", "Currencies from novels"]],
     "media:comic": [["money", "fictional.html", "Fictional money", "Currencies from comics"], ["know", K("script"), "Writing systems", "The scripts used around the world"]],
     "media:writer": [["know", K("philosopher"), "Philosophers", "Thinkers who also wrote great books"], ["know", K("language"), "Languages", "The languages of world literature"]],
     "media:painting": [["arch", K("style"), "Architectural styles", "The buildings of the same periods"], ["know", K("artmovement"), "Art movements", "Impressionism, cubism and more"], ["know", K("museum"), "Museums", "The museums that hold them"], ["money", "commemorative.html", "Art on money", "Commemorative coins and notes"]],
@@ -79,7 +80,7 @@
     "know:star": [["cars", "space.html", "Spacecraft", "Space telescopes that study the stars"]],
     "know:galaxy": [["cars", "space.html", "Spacecraft", "Space telescopes and probes"]],
     "know:smallbody": [["cars", "space.html", "Spacecraft", "Missions to asteroids and comets"]],
-    "know:constellation": [["cars", "space.html", "Spacecraft", "Machines that left the Earth"]],
+    "know:constellation": [["myth", "zodiac.html", "Zodiac signs", "The myths behind the signs"], ["cars", "space.html", "Spacecraft", "Machines that left the Earth"]],
     "know:sport": [["cars", "motorsport.html", "Motorsport", "Racing drivers and circuits"]],
     "know:war": [["money", "commemorative.html", "Commemorative money", "Coins and notes that mark wars and peace"], ["money", "article-history-of-money.html", "The history of money", "How wars changed money"]],
     "know:empire": [["arch", K("palace"), "Palaces", "Where emperors lived"], ["money", "article-history-of-money.html", "The history of money", "The first coins and the empires that made them"], ["money", "index.html#catalogue", "Money of every country", "Today's coins and notes"]],
@@ -122,7 +123,7 @@
     "arch:station": [["cars", "vehicles.html", "Trains and other vehicles", "Every kind of vehicle"]],
     "arch:skyscraper": [["know", K("city"), "Cities", "The cities with the tallest skylines"], ["money", "finance.html", "Finance", "Banks and stock exchanges, often in these towers"]],
     "arch:house": [["media", K("film"), "Movies", "Many famous houses star in films"]],
-    "arch:monument": [["money", "commemorative.html", "Commemorative money", "Monuments shown on coins and banknotes"], ["know", "timeline.html", "History timeline", "The events they remember"]],    "know:religion": [["arch", K("cathedral"), "Cathedrals", "Great sacred buildings"], ["arch", K("mosque"), "Mosques", "Famous mosques"], ["arch", K("temple"), "Temples", "Hindu, Buddhist and other temples"]],
+    "arch:monument": [["money", "commemorative.html", "Commemorative money", "Monuments shown on coins and banknotes"], ["know", "timeline.html", "History timeline", "The events they remember"]],    "know:religion": [["myth", K("god"), "Gods and goddesses", "Gods of every mythology"], ["arch", K("cathedral"), "Cathedrals", "Great sacred buildings"], ["arch", K("mosque"), "Mosques", "Famous mosques"], ["arch", K("temple"), "Temples", "Hindu, Buddhist and other temples"]],
     "geo:index": [["money", "metals.html", "Gold and gems as money", "Precious metals and gemstones and what they are worth"], ["know", "elements.html", "Periodic table", "The elements minerals are made of"], ["arch", K("material"), "Building materials", "Stone, marble and granite in buildings"]],
     "geo:map": [["know", "globe.html", "World explorer", "Every country on a spinning globe"], ["arch", "map.html", "Buildings on a map", "Famous buildings around the world"]],
     "geo:hardness": [["money", "metals.html", "Gold and gems", "Gem prices and precious metals"], ["know", "elements.html", "Periodic table", "Carbon, silicon, aluminium and more"]],
@@ -144,7 +145,7 @@
     "geo:geotime": [["know", "timeline.html", "History timeline", "Human history, the last moment of deep time"], ["know", K("species"), "Animals and plants", "Living descendants"]],
     "geo:geologist": [["know", K("scientist"), "Scientists", "Other great scientists"]],
     "geo:paleontologist": [["animal", K("dinosaur"), "Dinosaurs", "Every well-known dinosaur"], ["know", K("species"), "Animals and plants", "Living relatives of the fossils"], ["media", K("film"), "Movies", "Dinosaur films"]],    "know:volcano": [["geo", K("eruption"), "Volcanic eruptions", "Famous eruptions in history"], ["geo", "map.html", "Volcanoes on a map", "With earthquakes and craters"]],
-    "animal:index": [["know", K("species"), "Animals and plants (knowledge)", "Plants, fungi and more living things"], ["geo", "deeptime.html", "Deep time", "When each group of animals appeared"], ["media", K("character"), "Fictional characters", "Heroes, villains and talking animals"]],
+    "animal:index": [["myth", "index.html", "World Myth Atlas", "Cryptids, dragons, legendary creatures and demons"], ["know", K("species"), "Animals and plants (knowledge)", "Plants, fungi and more living things"], ["geo", "deeptime.html", "Deep time", "When each group of animals appeared"], ["media", K("character"), "Fictional characters", "Heroes, villains and talking animals"]],
     "animal:mammal": [["know", K("scientist"), "Scientists", "The biologists who studied them"], ["know", K("country"), "Countries", "Where they live"]],
     "animal:bird": [["know", K("country"), "Countries", "National birds and where they live"]],
     "animal:dinosaur": [["geo", "deeptime.html", "Deep time", "The Triassic, Jurassic and Cretaceous"], ["geo", K("paleontologist"), "Paleontologists", "The people who dug them up"], ["media", K("film"), "Movies", "Dinosaur films"]],
@@ -154,9 +155,6 @@
     "animal:horsebreed": [["cars", "vehicles.html", "Vehicles", "What replaced horses on the road"]],
     "animal:individual": [["cars", "space.html", "Spacecraft", "The rockets that carried animals into space"], ["media", K("film"), "Movies", "Famous animal film stars"]],
     "animal:zoo": [["know", K("city"), "Cities", "The cities they are in"], ["arch", "map.html", "Buildings on a map", "Famous buildings nearby"]],
-    "animal:cryptid": [["media", K("film"), "Movies", "Films about Bigfoot and Nessie"], ["know", K("country"), "Countries", "Where the sightings are"]],
-    "animal:legend": [["know", K("religion"), "Religions", "The beliefs behind the legends"], ["media", K("book"), "Books", "Myths and fantasy novels"], ["money", "fictional.html", "Fictional money", "Dragons on fantasy money"]],
-    "animal:demon": [["know", K("religion"), "Religions", "Where demons come from"]],
     "animal:fictionalanimal": [["media", K("character"), "Fictional characters", "More characters from fiction"], ["media", K("film"), "Movies", "Animated films"], ["cars", "famous.html", "Famous fictional cars", "What cartoon heroes drive"]],
     "animal:monster": [["media", K("film"), "Movies", "Monster and kaiju films"], ["media", K("videogame"), "Video games", "Games full of monsters"]],
     "animal:pokemon": [["media", K("videogame"), "Video games", "The Pokémon games"], ["media", K("tv"), "TV series", "The Pokémon anime"]],
@@ -179,7 +177,22 @@
     "plant:fungus": [["geo", K("cave"), "Caves", "Where many fungi grow"]],
     "plant:botanist": [["know", K("scientist"), "Scientists", "Other great scientists"]],
     "plant:quiz": [["animal", "quiz.html", "Real or myth? quiz", "Animal quizzes"], ["geo", "quiz.html", "Geology quizzes", "Which mineral is harder?"]],    "know:dish": [["plant", K("fruit"), "Fruits", "Fruits from around the world"], ["plant", K("spice"), "Spices", "What gives dishes their flavour"]],
-    "know:quiz": [["media", "quiz.html", "Which came first? (media)", "A quiz about films, games and albums"]]
+    "myth:index": [["know", K("religion"), "Religions", "The faiths behind many myths"], ["media", K("book"), "Books", "Fantasy novels and retold myths"]],
+    "myth:god": [["know", K("religion"), "Religions", "Living religions and their gods"], ["arch", K("temple"), "Temples", "Where the gods were worshipped"], ["know", K("constellation"), "Constellations", "Gods and heroes in the stars"]],
+    "myth:hero": [["media", K("film"), "Movies", "Films about legendary heroes"], ["know", K("constellation"), "Constellations", "Heroes placed among the stars"]],
+    "myth:creature": [["animal", K("monster"), "Monsters and creatures (animal atlas)", "Kaiju and creatures from fiction"], ],
+    "myth:spirit": [["know", K("religion"), "Religions", "Angels and demons in world faiths"]],
+    "myth:story": [["media", K("book"), "Books", "Famous books, including myths and fairy tales"], ["know", K("language"), "Languages", "The languages myths were told in"]],
+    "myth:place": [["arch", K("ancient"), "Ancient sites", "Real places with legendary pasts"], ["know", K("island"), "Islands", "Real islands of the world"]],
+    "myth:object": [["geo", K("famousgem"), "Famous gems", "Real jewels with legends of their own"], ["media", K("film"), "Movies", "Quests for legendary objects"]],
+    "myth:society": [["know", K("ideology"), "Ideologies", "Political and social ideas"], ["money", "index.html#catalogue", "Money", "Symbols on banknotes"]],
+    "myth:esoteric": [["know", K("religion"), "Religions", "The world's faiths"], ["know", K("school"), "Schools of thought", "Philosophy and its movements"]],
+    "myth:divination": [["know", K("constellation"), "Constellations", "The stars astrologers read"], ["know", K("star"), "Stars", "What the stars really are"]],
+    "myth:world": [["media", K("book"), "Books", "The novels behind fantasy worlds"], ["media", K("videogame"), "Video games", "Fantasy game worlds"], ["media", K("character"), "Fictional characters", "Who lives there"]],
+    "myth:race": [["media", K("character"), "Fictional characters", "Famous fantasy characters"], ["animal", K("monster"), "Monsters", "Kaiju and creatures from fiction"]],
+    "myth:zodiac": [["know", K("constellation"), "Constellations", "The real star patterns"], ["know", K("star"), "Stars", "The science of stars"], ["animal", K("mammal"), "Mammals", "The real animals of the Chinese zodiac"]],
+    "myth:pantheons": [["know", K("religion"), "Religions", "Living faiths today"], ["arch", K("temple"), "Temples", "Ancient and modern temples"]],
+    "myth:occultist": [["know", K("scientist"), "Scientists", "Chemistry grew out of alchemy"], ["geo", K("mineral"), "Minerals", "The stones alchemists studied"]],    "know:quiz": [["media", "quiz.html", "Which came first? (media)", "A quiz about films, games and albums"]]
   };
   const file = (location.pathname.split("/").pop() || "index.html").replace(/\.html$/, "") || "index";
   const P = new URLSearchParams(location.search), kind = P.get("kind") || P.get("list") || "";
