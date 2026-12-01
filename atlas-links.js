@@ -1,5 +1,5 @@
 /* World Atlas family: links each page to the matching pages of the other atlases, plus a family bar in the footer.
-   Same file on all four sites; the <script> tag says which site it is on: <script src="atlas-links.js" data-site="money|cars|media|know|arch|geo|animal" defer> */
+   Same file on all four sites; the <script> tag says which site it is on: <script src="atlas-links.js" data-site="money|cars|media|know|arch|geo|animal|plant" defer> */
 (function () {
   "use strict";
   const me = (document.currentScript && document.currentScript.dataset.site) || "";
@@ -10,7 +10,8 @@
     know: ["https://world-knowledge-atlas.vercel.app/", "🧠", "World Knowledge Atlas", "Maths, science, history, languages and more"],
     arch: ["https://world-architecture-atlas-zeta.vercel.app/", "🏛️", "World Architecture Atlas", "Buildings, houses, monuments and architects"],
     geo: ["https://world-geology-atlas.vercel.app/", "💎", "World Geology Atlas", "Gems, minerals, rocks, volcanoes and earthquakes"],
-    animal: ["https://world-animal-atlas.vercel.app/", "🦁", "World Animal Atlas", "Animals, dinosaurs, pets, cryptids and monsters"]
+    animal: ["https://world-animal-atlas.vercel.app/", "🦁", "World Animal Atlas", "Animals, dinosaurs, pets, cryptids and monsters"],
+    plant: ["https://world-plant-atlas.vercel.app/", "🌿", "World Plant Atlas", "Plants, food, herbs, gardens and farming"]
   };
   const K = k => "browse.html?kind=" + k;
   // [site, path, title, why it is related]
@@ -115,7 +116,7 @@
     "arch:synagogue": [["know", K("religion"), "Religions", "Judaism and other faiths"]],
     "arch:style": [["know", K("artmovement"), "Art movements", "The art of the same periods"], ["media", K("painting"), "Paintings", "Famous art in every style"]],
     "arch:architect": [["media", K("painter"), "Painters and artists", "Other great artists"], ["know", K("inventor"), "Inventors", "Engineers and inventors"]],
-    "arch:material": [["geo", K("rock"), "Rocks", "Granite, marble, sandstone and more"], ["know", K("mineral"), "Minerals and rocks", "Stone, marble and granite"], ["know", "elements.html", "Periodic table", "Iron, copper, aluminium and more"]],
+    "arch:material": [["plant", K("conifer"), "Conifers", "Pine, spruce and other building timber"], ["geo", K("rock"), "Rocks", "Granite, marble, sandstone and more"], ["know", K("mineral"), "Minerals and rocks", "Stone, marble and granite"], ["know", "elements.html", "Periodic table", "Iron, copper, aluminium and more"]],
     "arch:bridge": [["cars", "motorsport.html", "Famous roads and bridges", "Roads, motorways, bridges and tunnels"], ["cars", "roadtrips.html", "Famous road trips", "Drive across them"]],
     "arch:stadium": [["know", K("sport"), "Sports", "The sports played there"], ["cars", "motorsport.html", "Race circuits", "Motorsport tracks"]],
     "arch:station": [["cars", "vehicles.html", "Trains and other vehicles", "Every kind of vehicle"]],
@@ -149,7 +150,7 @@
     "animal:dinosaur": [["geo", "deeptime.html", "Deep time", "The Triassic, Jurassic and Cretaceous"], ["geo", K("paleontologist"), "Paleontologists", "The people who dug them up"], ["media", K("film"), "Movies", "Dinosaur films"]],
     "animal:fish": [["know", K("sea"), "Seas and oceans", "Where they swim"]],
     "animal:seacreature": [["know", K("sea"), "Seas and oceans", "Where they live"]],
-    "animal:insect": [["know", K("species"), "Plants", "The flowers insects pollinate"]],
+    "animal:insect": [["plant", K("flowering"), "Flowering plants", "The flowers insects pollinate"], ["know", K("species"), "Plants", "The flowers insects pollinate"]],
     "animal:horsebreed": [["cars", "vehicles.html", "Vehicles", "What replaced horses on the road"]],
     "animal:individual": [["cars", "space.html", "Spacecraft", "The rockets that carried animals into space"], ["media", K("film"), "Movies", "Famous animal film stars"]],
     "animal:zoo": [["know", K("city"), "Cities", "The cities they are in"], ["arch", "map.html", "Buildings on a map", "Famous buildings nearby"]],
@@ -160,7 +161,24 @@
     "animal:monster": [["media", K("film"), "Movies", "Monster and kaiju films"], ["media", K("videogame"), "Video games", "Games full of monsters"]],
     "animal:pokemon": [["media", K("videogame"), "Video games", "The Pokémon games"], ["media", K("tv"), "TV series", "The Pokémon anime"]],
     "animal:status": [["know", K("park"), "National parks", "Where animals are protected"]],
-    "animal:quiz": [["media", "quiz.html", "Which came first? (media)", "Another quiz"], ["geo", "quiz.html", "Geology quizzes", "Which mineral is harder?"]],    "know:species": [["animal", "index.html", "World Animal Atlas", "Mammals, birds, dinosaurs, breeds and more"], ["animal", "status.html", "Endangered animals", "Conservation status of every animal"]],
+    "animal:quiz": [["media", "quiz.html", "Which came first? (media)", "Another quiz"], ["geo", "quiz.html", "Geology quizzes", "Which mineral is harder?"]],    "know:species": [["plant", "index.html", "World Plant Atlas", "Plants, food plants, herbs and gardens"], ["animal", "index.html", "World Animal Atlas", "Mammals, birds, dinosaurs, breeds and more"], ["animal", "status.html", "Endangered animals", "Conservation status of every animal"]],
+    "plant:index": [["animal", "index.html", "World Animal Atlas", "The animals that eat, pollinate and spread plants"], ["know", K("dish"), "Dishes and foods", "What plants become in the kitchen"], ["geo", K("rock"), "Rocks and soils", "What plants grow on"]],
+    "plant:flowering": [["animal", K("insect"), "Insects", "The bees and butterflies that pollinate flowers"], ["know", K("species"), "Animals and plants (knowledge)", "More living things"]],
+    "plant:fruit": [["know", K("dish"), "Dishes", "Recipes with fruit"], ["know", K("drink"), "Drinks", "Juices, wines and more"]],
+    "plant:vegetable": [["know", K("dish"), "Dishes", "Dishes from every cuisine"]],
+    "plant:spice": [["know", K("dish"), "Dishes", "Where spices end up"], ["money", "article-history-of-money.html", "The history of money", "When spices were worth their weight in gold"]],
+    "plant:herb": [["know", K("dish"), "Dishes", "Cooking with herbs"]],
+    "plant:medicinal": [["know", K("disease"), "Diseases", "What medicine treats"], ["know", K("scientist"), "Scientists", "The chemists who found drugs in plants"]],
+    "plant:grape": [["know", K("drink"), "Drinks", "Wines and more"], ["arch", K("house"), "Châteaux and estates", "Famous houses, many with vineyards"]],
+    "plant:forest": [["know", K("park"), "National parks", "Protected forests"], ["animal", K("mammal"), "Mammals", "Forest animals"]],
+    "plant:garden": [["arch", K("palace"), "Palaces", "Many with famous gardens"], ["know", K("city"), "Cities", "Where the gardens are"]],
+    "plant:famousgarden": [["arch", K("palace"), "Palaces and châteaux", "Versailles and other palace gardens"]],
+    "plant:farm": [["animal", K("farmbreed"), "Farm animal breeds", "Cattle and chickens"], ["cars", "vehicles.html", "Tractors and vehicles", "Every kind of vehicle"]],
+    "plant:machine": [["cars", "vehicles.html", "Tractors and vehicles", "Every kind of vehicle"], ["know", K("machine"), "Machines and engines", "How machines work"]],
+    "plant:crop": [["money", "index.html#catalogue", "Money", "Crops shown on coins and notes"], ["know", K("country"), "Countries", "Who grows what"]],
+    "plant:fungus": [["geo", K("cave"), "Caves", "Where many fungi grow"]],
+    "plant:botanist": [["know", K("scientist"), "Scientists", "Other great scientists"]],
+    "plant:quiz": [["animal", "quiz.html", "Real or myth? quiz", "Animal quizzes"], ["geo", "quiz.html", "Geology quizzes", "Which mineral is harder?"]],    "know:dish": [["plant", K("fruit"), "Fruits", "Fruits from around the world"], ["plant", K("spice"), "Spices", "What gives dishes their flavour"]],
     "know:quiz": [["media", "quiz.html", "Which came first? (media)", "A quiz about films, games and albums"]]
   };
   const file = (location.pathname.split("/").pop() || "index.html").replace(/\.html$/, "") || "index";
