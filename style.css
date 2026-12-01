@@ -532,3 +532,7 @@ body { top: 0 !important; }
 .smiles { display: flex; gap: 10px; overflow-x: auto; padding: 4px 2px 12px; scrollbar-width: thin; }
 .smiles div { flex: 0 0 210px; background: linear-gradient(180deg, #1a1630, var(--bg2)); border: 1px solid var(--border-soft); border-top: 3px solid #a77bff; border-radius: 0 0 14px 14px; padding: 10px 12px; }
 .smiles b { font-family: var(--display); font-size: 22px; color: #d6c2ff; } .smiles p { margin: 4px 0 0; font-size: 13px; }
+
+/* make logos (used when no photo is known): shown whole on a light card */
+img.carph.ph-logo { object-fit: contain !important; background: #f4f5f7; padding: 10% 14%; box-sizing: border-box; }
+

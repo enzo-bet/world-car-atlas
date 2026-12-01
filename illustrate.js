@@ -143,7 +143,9 @@
     return best;
   }
   function make(m, cls) {
-    const f = (window.MAKE_IMG || {})[m.id];
+    let f = (window.MAKE_IMG || {})[m.id];
+    // "~" marks a logo: shown whole on a light card instead of cropped like a photo
+    if (f && f[0] === "~") { f = f.slice(1); return photo(commons(f, cls === "big" ? 480 : 260), m.n + " logo", "", m.id, ((cls || "") + " ph-logo").trim(), f); }
     return f ? photo(commons(f, cls === "big" ? 640 : 330), m.n, "", m.id, cls, f) : none(m.n, cls);
   }
   function model(mk, name, body, year, cls, qid) {

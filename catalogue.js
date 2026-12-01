@@ -34,7 +34,7 @@
   // hero: a moving strip of real photos of cars from the atlas (well-known makes first)
   (function reel() {
     const box = $("#road"); if (!box) return;
-    const withPhoto = MAKES.filter(m => (window.MAKE_IMG || {})[m.id]);
+    const withPhoto = MAKES.filter(m => { const f = (window.MAKE_IMG || {})[m.id]; return f && f[0] !== "~"; });
     const pick = withPhoto.filter(m => m.m.length).sort(() => Math.random() - .5).slice(0, 10).concat(withPhoto.filter(m => !m.m.length).sort(() => Math.random() - .5).slice(0, 6)).sort(() => Math.random() - .5);
     const tile = m => `<a class="reel-tile" href="#make=${m.id}" title="${esc(m.n)}">${CarArt.make(m)}<span>${esc(m.n)}</span></a>`;
     const row = pick.map(tile).join("");
