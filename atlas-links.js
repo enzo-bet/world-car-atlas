@@ -8,7 +8,7 @@
     cars: ["https://world-car-atlas.vercel.app/", "🚗", "World Car Atlas", "Every car, vehicle and spacecraft"],
     media: ["https://world-media-atlas.vercel.app/", "🎬", "World Media Atlas", "Books, films, games, music and creators"],
     know: ["https://world-knowledge-atlas.vercel.app/", "🧠", "World Knowledge Atlas", "Maths, science, history, languages and more"],
-    arch: ["https://world-architecture-atlas.vercel.app/", "🏛️", "World Architecture Atlas", "Buildings, houses, monuments and architects"]
+    arch: ["https://world-architecture-atlas-zeta.vercel.app/", "🏛️", "World Architecture Atlas", "Buildings, houses, monuments and architects"]
   };
   const K = k => "browse.html?kind=" + k;
   // [site, path, title, why it is related]
