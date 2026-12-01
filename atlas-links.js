@@ -1,5 +1,5 @@
 /* World Atlas family: links each page to the matching pages of the other atlases, plus a family bar in the footer.
-   Same file on all four sites; the <script> tag says which site it is on: <script src="atlas-links.js" data-site="money|cars|media|know|arch" defer> */
+   Same file on all four sites; the <script> tag says which site it is on: <script src="atlas-links.js" data-site="money|cars|media|know|arch|geo" defer> */
 (function () {
   "use strict";
   const me = (document.currentScript && document.currentScript.dataset.site) || "";
@@ -8,7 +8,8 @@
     cars: ["https://world-car-atlas.vercel.app/", "🚗", "World Car Atlas", "Every car, vehicle and spacecraft"],
     media: ["https://world-media-atlas.vercel.app/", "🎬", "World Media Atlas", "Books, films, games, music and creators"],
     know: ["https://world-knowledge-atlas.vercel.app/", "🧠", "World Knowledge Atlas", "Maths, science, history, languages and more"],
-    arch: ["https://world-architecture-atlas-zeta.vercel.app/", "🏛️", "World Architecture Atlas", "Buildings, houses, monuments and architects"]
+    arch: ["https://world-architecture-atlas-zeta.vercel.app/", "🏛️", "World Architecture Atlas", "Buildings, houses, monuments and architects"],
+    geo: ["https://world-geology-atlas.vercel.app/", "💎", "World Geology Atlas", "Gems, minerals, rocks, volcanoes and earthquakes"]
   };
   const K = k => "browse.html?kind=" + k;
   // [site, path, title, why it is related]
@@ -26,7 +27,7 @@
     "money:index": [["know", K("country"), "Countries of the world", "Capitals, languages and population of every country"], ["cars", "index.html", "Cars of every country", "The car makes of each country"], ["know", "timeline.html", "History timeline", "Money's history alongside world history"]],
     "money:globe": [["know", "globe.html", "World explorer", "Click any country for its facts, history and people"], ["cars", "globe.html", "Car globe", "The same globe, showing each country's car makes"], ["know", K("country"), "Countries of the world", "Facts about every country"]],
     "money:commemorative": [["arch", K("monument"), "Monuments and landmarks", "Many appear on coins and notes"], ["know", "timeline.html", "History timeline", "The events these coins and notes celebrate"], ["know", K("scientist"), "Scientists", "Many commemoratives honour scientists"], ["know", K("war"), "Wars", "Anniversaries of wars and peace"], ["media", K("painting"), "Paintings", "Famous artworks, often shown on money"]],
-    "money:metals": [["know", "elements.html", "Periodic table", "Gold, silver, platinum and every other element"], ["know", K("mineral"), "Minerals and rocks", "Gemstones and minerals in detail"]],
+    "money:metals": [["geo", K("gemstone"), "Gemstones", "Every gemstone, with hardness and colours"], ["geo", K("famousgem"), "Famous gems and diamonds", "From the Hope Diamond to the Cullinan"], ["know", "elements.html", "Periodic table", "Gold, silver, platinum and every other element"], ["know", K("mineral"), "Minerals and rocks", "Gemstones and minerals in detail"]],
     "money:fictional": [["media", K("film"), "Movies", "The films these currencies come from"], ["media", K("book"), "Books", "Novels with their own money"], ["media", K("videogame"), "Video games", "Game currencies"], ["media", K("character"), "Fictional characters", "The characters who spend it"]],
     "money:crypto": [["know", K("algorithm"), "Algorithms", "The maths behind cryptography and blockchains"], ["know", K("mathematician"), "Mathematicians", "The people who invented modern cryptography"]],
     "money:finance": [["know", K("ideology"), "Ideologies", "Capitalism, socialism and other ideas about the economy"], ["know", "timeline.html", "History timeline", "Crises and booms in world history"], ["know", K("country"), "Countries of the world", "Population and currency of every country"]],
@@ -57,14 +58,14 @@
     "media:website": [["know", K("resource"), "Learning websites", "Encyclopedias, dictionaries and digital libraries"]],
     "media:years": [["know", "timeline.html", "History timeline", "What happened in the world that century"]],
     "media:quiz": [["know", "quiz.html", "Knowledge quizzes", "Element symbols, history and formulas"]],
-    "know:index": [["cars", "globe.html", "Car globe", "Every country's car makes on a spinning globe"], ["cars", "index.html", "World Car Atlas", "Every car make and model"], ["money", "index.html", "World Money Atlas", "Every currency, coin and banknote"], ["media", "index.html", "World Media Atlas", "Every famous book, film, game and song"]],
+    "know:index": [["geo", "index.html", "World Geology Atlas", "Gems, minerals, volcanoes and deep time"], ["cars", "globe.html", "Car globe", "Every country's car makes on a spinning globe"], ["cars", "index.html", "World Car Atlas", "Every car make and model"], ["money", "index.html", "World Money Atlas", "Every currency, coin and banknote"], ["media", "index.html", "World Media Atlas", "Every famous book, film, game and song"]],
     "know:machine": [["cars", "vehicles.html", "Every kind of vehicle", "Cars, trucks, planes, ships and more"], ["cars", "parts.html", "How a car works", "Engines, gearboxes, brakes and tyres"], ["cars", "motorsport.html", "Motorsport", "The fastest machines on Earth"]],
     "know:tool": [["cars", "parts.html", "Car parts", "The parts and tools of a car"]],
     "know:instrument": [["cars", "space.html", "Spacecraft", "Telescopes and instruments in space"]],
     "know:invention": [["cars", "history.html", "History of the car", "One of the biggest inventions"], ["money", "article-history-of-money.html", "The history of money", "The invention of coins and banknotes"]],
     "know:inventor": [["cars", "history.html", "History of the car", "The inventors of the automobile"]],
-    "know:element": [["money", "metals.html", "Gold and gems", "Precious metals and gemstones as money"]],
-    "know:mineral": [["money", "metals.html", "Gold and gems", "Gemstones and precious metals"]],
+    "know:element": [["geo", K("mineral"), "Minerals", "The minerals each element forms"], ["money", "metals.html", "Gold and gems", "Precious metals and gemstones as money"]],
+    "know:mineral": [["geo", K("mineral"), "Minerals in depth", "Formula, crystal system and hardness"], ["geo", "hardness.html", "Hardness scale", "What scratches what"], ["money", "metals.html", "Gold and gems", "Gemstones and precious metals"]],
     "know:country": [["arch", "map.html", "Buildings on a map", "Famous buildings in every country"], ["money", "index.html#catalogue", "Money of every country", "Coins and banknotes"], ["cars", "globe.html", "Car makes by country", "Each country's cars on a globe"], ["money", "globe.html", "Currency globe", "Each country's currency on a globe"]],
     "know:city": [["cars", "roadtrips.html", "Famous road trips", "Drive between the great cities"]],
     "know:mountain": [["cars", "roadtrips.html", "Famous road trips", "Mountain passes and scenic roads"]],
@@ -113,13 +114,34 @@
     "arch:synagogue": [["know", K("religion"), "Religions", "Judaism and other faiths"]],
     "arch:style": [["know", K("artmovement"), "Art movements", "The art of the same periods"], ["media", K("painting"), "Paintings", "Famous art in every style"]],
     "arch:architect": [["media", K("painter"), "Painters and artists", "Other great artists"], ["know", K("inventor"), "Inventors", "Engineers and inventors"]],
-    "arch:material": [["know", K("mineral"), "Minerals and rocks", "Stone, marble and granite"], ["know", "elements.html", "Periodic table", "Iron, copper, aluminium and more"]],
+    "arch:material": [["geo", K("rock"), "Rocks", "Granite, marble, sandstone and more"], ["know", K("mineral"), "Minerals and rocks", "Stone, marble and granite"], ["know", "elements.html", "Periodic table", "Iron, copper, aluminium and more"]],
     "arch:bridge": [["cars", "motorsport.html", "Famous roads and bridges", "Roads, motorways, bridges and tunnels"], ["cars", "roadtrips.html", "Famous road trips", "Drive across them"]],
     "arch:stadium": [["know", K("sport"), "Sports", "The sports played there"], ["cars", "motorsport.html", "Race circuits", "Motorsport tracks"]],
     "arch:station": [["cars", "vehicles.html", "Trains and other vehicles", "Every kind of vehicle"]],
     "arch:skyscraper": [["know", K("city"), "Cities", "The cities with the tallest skylines"], ["money", "finance.html", "Finance", "Banks and stock exchanges, often in these towers"]],
     "arch:house": [["media", K("film"), "Movies", "Many famous houses star in films"]],
     "arch:monument": [["money", "commemorative.html", "Commemorative money", "Monuments shown on coins and banknotes"], ["know", "timeline.html", "History timeline", "The events they remember"]],    "know:religion": [["arch", K("cathedral"), "Cathedrals", "Great sacred buildings"], ["arch", K("mosque"), "Mosques", "Famous mosques"], ["arch", K("temple"), "Temples", "Hindu, Buddhist and other temples"]],
+    "geo:index": [["money", "metals.html", "Gold and gems as money", "Precious metals and gemstones and what they are worth"], ["know", "elements.html", "Periodic table", "The elements minerals are made of"], ["arch", K("material"), "Building materials", "Stone, marble and granite in buildings"]],
+    "geo:map": [["know", "globe.html", "World explorer", "Every country on a spinning globe"], ["arch", "map.html", "Buildings on a map", "Famous buildings around the world"]],
+    "geo:hardness": [["money", "metals.html", "Gold and gems", "Gem prices and precious metals"], ["know", "elements.html", "Periodic table", "Carbon, silicon, aluminium and more"]],
+    "geo:deeptime": [["know", "timeline.html", "History timeline", "The last 5,000 years, century by century"], ["know", K("species"), "Animals and plants", "Life on Earth today"]],
+    "geo:timeline": [["know", "timeline.html", "History timeline", "What else happened in each century"]],
+    "geo:gemstone": [["money", "metals.html", "Gems as money", "What gemstones are worth"], ["media", K("film"), "Movies", "Heist films about famous jewels"]],
+    "geo:famousgem": [["money", "metals.html", "Gold and gems", "Precious stones and their value"], ["arch", K("palace"), "Palaces", "Where crown jewels are kept"]],
+    "geo:mineral": [["know", "elements.html", "Periodic table", "The elements in every mineral"], ["know", K("scientist"), "Scientists", "The chemists who named them"]],
+    "geo:ore": [["know", "elements.html", "Periodic table", "The metals ores contain"], ["money", "metals.html", "Precious metals", "Gold, silver and platinum"]],
+    "geo:rock": [["arch", K("material"), "Building materials", "Rock used to build"], ["arch", K("ancient"), "Ancient sites", "Pyramids and temples of stone"]],
+    "geo:formation": [["know", K("park"), "National parks", "Parks protecting these formations"], ["cars", "roadtrips.html", "Famous road trips", "Drive past them"]],
+    "geo:volcano": [["know", K("volcano"), "Volcanoes (knowledge)", "With heights, ranges and more"], ["arch", K("ancient"), "Ancient sites", "Pompeii and other buried cities"]],
+    "geo:earthquake": [["know", K("city"), "Cities", "The cities they struck"], ["arch", K("skyscraper"), "Skyscrapers", "Built to survive earthquakes"]],
+    "geo:cave": [["know", K("natural"), "Natural wonders", "Waterfalls, glaciers and caves"], ["arch", K("ancient"), "Ancient sites", "Cave paintings and early homes"]],
+    "geo:canyon": [["cars", "roadtrips.html", "Famous road trips", "Scenic drives through canyons"], ["know", K("park"), "National parks", "Parks around them"]],
+    "geo:crater": [["cars", "space.html", "Spacecraft", "The probes that mapped them"], ["know", K("planet"), "Planets and moons", "Where most craters are"]],
+    "geo:meteorite": [["know", K("smallbody"), "Asteroids and comets", "Where meteorites come from"], ["cars", "space.html", "Spacecraft", "Missions to asteroids"]],
+    "geo:mine": [["money", "metals.html", "Gold and gems", "What these mines produce"], ["know", K("country"), "Countries", "The countries they are in"]],
+    "geo:geotime": [["know", "timeline.html", "History timeline", "Human history, the last moment of deep time"], ["know", K("species"), "Animals and plants", "Living descendants"]],
+    "geo:geologist": [["know", K("scientist"), "Scientists", "Other great scientists"]],
+    "geo:paleontologist": [["know", K("species"), "Animals and plants", "Living relatives of the fossils"], ["media", K("film"), "Movies", "Dinosaur films"]],    "know:volcano": [["geo", K("eruption"), "Volcanic eruptions", "Famous eruptions in history"], ["geo", "map.html", "Volcanoes on a map", "With earthquakes and craters"]],
     "know:quiz": [["media", "quiz.html", "Which came first? (media)", "A quiz about films, games and albums"]]
   };
   const file = (location.pathname.split("/").pop() || "index.html").replace(/\.html$/, "") || "index";
