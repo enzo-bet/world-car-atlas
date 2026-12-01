@@ -1,5 +1,5 @@
 /* World Atlas family: links each page to the matching pages of the other atlases, plus a family bar in the footer.
-   Same file on all four sites; the <script> tag says which site it is on: <script src="atlas-links.js" data-site="money|cars|media|know|arch|geo" defer> */
+   Same file on all four sites; the <script> tag says which site it is on: <script src="atlas-links.js" data-site="money|cars|media|know|arch|geo|animal" defer> */
 (function () {
   "use strict";
   const me = (document.currentScript && document.currentScript.dataset.site) || "";
@@ -9,7 +9,8 @@
     media: ["https://world-media-atlas.vercel.app/", "🎬", "World Media Atlas", "Books, films, games, music and creators"],
     know: ["https://world-knowledge-atlas.vercel.app/", "🧠", "World Knowledge Atlas", "Maths, science, history, languages and more"],
     arch: ["https://world-architecture-atlas-zeta.vercel.app/", "🏛️", "World Architecture Atlas", "Buildings, houses, monuments and architects"],
-    geo: ["https://world-geology-atlas.vercel.app/", "💎", "World Geology Atlas", "Gems, minerals, rocks, volcanoes and earthquakes"]
+    geo: ["https://world-geology-atlas.vercel.app/", "💎", "World Geology Atlas", "Gems, minerals, rocks, volcanoes and earthquakes"],
+    animal: ["https://world-animal-atlas.vercel.app/", "🦁", "World Animal Atlas", "Animals, dinosaurs, pets, cryptids and monsters"]
   };
   const K = k => "browse.html?kind=" + k;
   // [site, path, title, why it is related]
@@ -40,7 +41,7 @@
     "media:film": [["cars", "famous.html", "Famous cars from films", "The cars that starred on screen"], ["money", "fictional.html", "Fictional money", "Currencies from films"]],
     "media:tv": [["cars", "famous.html", "Famous cars from TV", "The cars that starred on screen"], ["money", "fictional.html", "Fictional money", "Currencies from TV"]],
     "media:videogame": [["cars", "famous.html", "Cars from video games", "Famous game cars"], ["money", "fictional.html", "Game currencies", "Money from video games"]],
-    "media:character": [["cars", "famous.html", "Famous fictional cars", "What these characters drive"], ["money", "fictional.html", "Fictional money", "What they pay with"]],
+    "media:character": [["animal", K("fictionalanimal"), "Fictional animals", "Cartoon and storybook animals"], ["animal", K("monster"), "Monsters", "Kaiju, aliens and creatures"], ["cars", "famous.html", "Famous fictional cars", "What these characters drive"], ["money", "fictional.html", "Fictional money", "What they pay with"]],
     "media:actor": [["cars", "famous.html", "Famous cars from films", "Cars that shared the screen with them"]],
     "media:director": [["cars", "famous.html", "Famous cars from films", "Cars that starred in famous films"]],
     "media:book": [["know", "learn-online.html", "Free books online", "Project Gutenberg, Open Library and more"], ["know", K("language"), "Languages", "The languages these books were written in"], ["money", "fictional.html", "Fictional money", "Currencies from novels"]],
@@ -124,7 +125,7 @@
     "geo:index": [["money", "metals.html", "Gold and gems as money", "Precious metals and gemstones and what they are worth"], ["know", "elements.html", "Periodic table", "The elements minerals are made of"], ["arch", K("material"), "Building materials", "Stone, marble and granite in buildings"]],
     "geo:map": [["know", "globe.html", "World explorer", "Every country on a spinning globe"], ["arch", "map.html", "Buildings on a map", "Famous buildings around the world"]],
     "geo:hardness": [["money", "metals.html", "Gold and gems", "Gem prices and precious metals"], ["know", "elements.html", "Periodic table", "Carbon, silicon, aluminium and more"]],
-    "geo:deeptime": [["know", "timeline.html", "History timeline", "The last 5,000 years, century by century"], ["know", K("species"), "Animals and plants", "Life on Earth today"]],
+    "geo:deeptime": [["animal", K("dinosaur"), "Dinosaurs", "The rulers of the Mesozoic"], ["know", "timeline.html", "History timeline", "The last 5,000 years, century by century"], ["know", K("species"), "Animals and plants", "Life on Earth today"]],
     "geo:timeline": [["know", "timeline.html", "History timeline", "What else happened in each century"]],
     "geo:gemstone": [["money", "metals.html", "Gems as money", "What gemstones are worth"], ["media", K("film"), "Movies", "Heist films about famous jewels"]],
     "geo:famousgem": [["money", "metals.html", "Gold and gems", "Precious stones and their value"], ["arch", K("palace"), "Palaces", "Where crown jewels are kept"]],
@@ -141,7 +142,25 @@
     "geo:mine": [["money", "metals.html", "Gold and gems", "What these mines produce"], ["know", K("country"), "Countries", "The countries they are in"]],
     "geo:geotime": [["know", "timeline.html", "History timeline", "Human history, the last moment of deep time"], ["know", K("species"), "Animals and plants", "Living descendants"]],
     "geo:geologist": [["know", K("scientist"), "Scientists", "Other great scientists"]],
-    "geo:paleontologist": [["know", K("species"), "Animals and plants", "Living relatives of the fossils"], ["media", K("film"), "Movies", "Dinosaur films"]],    "know:volcano": [["geo", K("eruption"), "Volcanic eruptions", "Famous eruptions in history"], ["geo", "map.html", "Volcanoes on a map", "With earthquakes and craters"]],
+    "geo:paleontologist": [["animal", K("dinosaur"), "Dinosaurs", "Every well-known dinosaur"], ["know", K("species"), "Animals and plants", "Living relatives of the fossils"], ["media", K("film"), "Movies", "Dinosaur films"]],    "know:volcano": [["geo", K("eruption"), "Volcanic eruptions", "Famous eruptions in history"], ["geo", "map.html", "Volcanoes on a map", "With earthquakes and craters"]],
+    "animal:index": [["know", K("species"), "Animals and plants (knowledge)", "Plants, fungi and more living things"], ["geo", "deeptime.html", "Deep time", "When each group of animals appeared"], ["media", K("character"), "Fictional characters", "Heroes, villains and talking animals"]],
+    "animal:mammal": [["know", K("scientist"), "Scientists", "The biologists who studied them"], ["know", K("country"), "Countries", "Where they live"]],
+    "animal:bird": [["know", K("country"), "Countries", "National birds and where they live"]],
+    "animal:dinosaur": [["geo", "deeptime.html", "Deep time", "The Triassic, Jurassic and Cretaceous"], ["geo", K("paleontologist"), "Paleontologists", "The people who dug them up"], ["media", K("film"), "Movies", "Dinosaur films"]],
+    "animal:fish": [["know", K("sea"), "Seas and oceans", "Where they swim"]],
+    "animal:seacreature": [["know", K("sea"), "Seas and oceans", "Where they live"]],
+    "animal:insect": [["know", K("species"), "Plants", "The flowers insects pollinate"]],
+    "animal:horsebreed": [["cars", "vehicles.html", "Vehicles", "What replaced horses on the road"]],
+    "animal:individual": [["cars", "space.html", "Spacecraft", "The rockets that carried animals into space"], ["media", K("film"), "Movies", "Famous animal film stars"]],
+    "animal:zoo": [["know", K("city"), "Cities", "The cities they are in"], ["arch", "map.html", "Buildings on a map", "Famous buildings nearby"]],
+    "animal:cryptid": [["media", K("film"), "Movies", "Films about Bigfoot and Nessie"], ["know", K("country"), "Countries", "Where the sightings are"]],
+    "animal:legend": [["know", K("religion"), "Religions", "The beliefs behind the legends"], ["media", K("book"), "Books", "Myths and fantasy novels"], ["money", "fictional.html", "Fictional money", "Dragons on fantasy money"]],
+    "animal:demon": [["know", K("religion"), "Religions", "Where demons come from"]],
+    "animal:fictionalanimal": [["media", K("character"), "Fictional characters", "More characters from fiction"], ["media", K("film"), "Movies", "Animated films"], ["cars", "famous.html", "Famous fictional cars", "What cartoon heroes drive"]],
+    "animal:monster": [["media", K("film"), "Movies", "Monster and kaiju films"], ["media", K("videogame"), "Video games", "Games full of monsters"]],
+    "animal:pokemon": [["media", K("videogame"), "Video games", "The Pokémon games"], ["media", K("tv"), "TV series", "The Pokémon anime"]],
+    "animal:status": [["know", K("park"), "National parks", "Where animals are protected"]],
+    "animal:quiz": [["media", "quiz.html", "Which came first? (media)", "Another quiz"], ["geo", "quiz.html", "Geology quizzes", "Which mineral is harder?"]],    "know:species": [["animal", "index.html", "World Animal Atlas", "Mammals, birds, dinosaurs, breeds and more"], ["animal", "status.html", "Endangered animals", "Conservation status of every animal"]],
     "know:quiz": [["media", "quiz.html", "Which came first? (media)", "A quiz about films, games and albums"]]
   };
   const file = (location.pathname.split("/").pop() || "index.html").replace(/\.html$/, "") || "index";
