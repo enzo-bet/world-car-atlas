@@ -18,6 +18,7 @@
     small: ["M40 68Q38 50 54 44Q66 26 96 25Q128 25 140 44Q156 50 156 66Q156 72 150 72L46 72Q40 72 40 68Z", "M62 44Q72 30 94 29L94 44ZM100 29Q122 30 132 44L100 44Z", [64, 134], 11],
     vintage: ["M24 62L24 50L62 50L68 24L118 24L120 50L176 52Q184 54 184 62L184 66L24 66Z", "M74 46L77 30L112 30L114 46Z", [52, 150], 14, '<path d="M30 68Q52 46 76 68M126 68Q150 46 174 68" class="fender"/><path d="M180 50L188 50" class="cl"/>'],
     truck: ["M10 70L10 38Q12 26 24 24L50 24L54 40L62 40L62 10L190 10L190 70Z", "M18 38Q20 30 28 29L46 29L48 38Z", [34, 120, 160], 12],
+    bus: ["M8 68L8 22Q8 14 18 13L184 12Q192 12 192 20L192 68Q192 72 186 72L14 72Q8 72 8 68Z", "M14 40L14 22Q14 18 20 18L36 18L36 40ZM42 18L70 18L70 38L42 38ZM76 18L104 18L104 38L76 38ZM110 18L138 18L138 38L110 38ZM144 18L186 18L186 38L144 38Z", [40, 156], 12],
     racing: ["M14 64L40 60L82 58L96 46L114 46L120 58L176 60L186 50L192 50L190 66L14 68Z", "", [44, 160], 15, '<circle cx="104" cy="44" r="7" class="helmet"/>']
   };
   const NS = "http://www.w3.org/2000/svg";
@@ -46,6 +47,7 @@
     small: { doors: [[97, 44, 70]], handles: [[110, 50]], mirror: [60, 42], head: [45, 58], tail: [152, 58] },
     vintage: { doors: [[72, 46, 64], [116, 46, 64]], handles: [[104, 50]], head: [30, 46], tail: [183, 57], x: '<rect x="24" y="50" width="8" height="14" class="grille"/><path d="M26 52V62M29 52V62" class="trim"/>' },
     truck: { doors: [[50, 27, 66]], handles: [[40, 42]], mirror: [12, 30], head: [13, 60], x: '<rect x="12" y="50" width="12" height="10" rx="1" class="grille"/>' },
+    bus: { doors: [[38, 20, 70], [52, 20, 70]], mirror: [8, 26], head: [12, 60], tail: [189, 58], x: '<path d="M10 48L190 48" class="trim"/><rect x="11" y="52" width="10" height="8" rx="1" class="grille"/>' },
     racing: { x: '<circle cx="150" cy="61" r="6" fill="#fff" stroke="#222" stroke-width="1.2"/><path d="M178 50L194 46L194 52L186 54Z" class="bd"/>' }
   };
   const inl = s => s.replace(/class="(\w+)"/g, (m, c) => `style="${ST[c] || ""}"`);
@@ -78,7 +80,7 @@
   if (document.body) inject(); else document.addEventListener("DOMContentLoaded", inject);
 
   // body type text (or a model name) -> shape
-  function shapeFor(body, name, year) {
+  function shapeFor(body, name, year, strict) {
     const b = (body || "").toLowerCase(), n = (name || "").toLowerCase();
     const t = b + " " + n;
     if (!year) { const y = n.match(/\b(18[89]\d|19\d\d|20[0-2]\d)\b/); if (y) year = +y[1]; }
@@ -97,6 +99,7 @@
     if (/microcar|small car|kei|isetta|\b360\b|\b500\b|2cv|\bmini\b|nano|alto|mira|\bqq\b|trabant|p50|601|zaporozhets|\b600\b|\b750\b|\b800\b|twingo|smart|i-mievv|i-miev|spring|vf 3|seven\b|panda|beetle|yugo|br-800|ypsilon|marbella|tavria|iq\b|fortwo/.test(t)) return "small";
     if (/hatch|golf|polo|fiesta|corsa|clio|\b205\b|\b206\b|\b208\b|micra|civic|jazz|\bfit\b|swift|leaf|zoe|id\.3|i3\b|bolt|dolphin|good cat|mg4|charade|indica|sandero|fabia|felicia|favorit|ibiza|le[oó]n|delta|punto|uno|astra|escort|focus|a290|\b[45]\b|metro|samara|pony|pride|rio\b|pt cruiser|prius|born|mazda3|cooper|countryman|kadett|c3\b|101\b|saab 900/.test(t)) return "hatch";
     if (/sedan|saloon|limousine|car\b|hybrid sedan/.test(b)) return "sedan";
+    if (strict) return "";
     // unknown: pick a common shape steadily from the name
     let h = 0; for (const ch of n) h = (h * 33 + ch.charCodeAt(0)) >>> 0;
     return ["sedan", "hatch", "sedan", "suv", "wagon", "coupe", "hatch", "sedan"][h % 8];
@@ -109,10 +112,26 @@
   }
   // picture for a make: its most common shape among its famous models
   function makeShape(m) {
-    const n = {}; m.m.forEach(x => { const k = shapeFor(x[3], x[0], x[1]); n[k] = (n[k] || 0) + 1; });
+    // first what the make is described as (a Formula One team should look like a racing car, not a saloon)
+    const a = ((m.about || "") + " " + (m.n || "")).toLowerCase();
+    if (/formula (one|1|two|2|three|3|ford|junior)|\bf1\b|racing car|race car|racing team|grand prix|le mans|single-seater|rally team|kit car/.test(a)) return "racing";
+    if (/microcar|cyclecar|bubble car|three-wheel|tricar|kei car|quadricycle/.test(a)) return "small";
+    if (/(^|[^a-zà-ÿ])bus(es)?\b|coach(es| builder| manufacturer)|trolleybus|omnibus/.test(a)) return "bus";
+    if (/\btrucks?\b|lorr(y|ies)|heavy (vehicle|commercial)|commercial vehicles|fire engine|dump/.test(a)) return "truck";
+    if (/(supercar|hypercar)s?\b/.test(a)) return "supercar";
+    const n = {}; (m.m || []).forEach(x => { const k = shapeFor(x[3], x[0], x[1], 1); if (k) n[k] = (n[k] || 0) + 1; });
     const best = Object.entries(n).sort((a, b) => b[1] - a[1])[0];
     if (best) return best[0];
-    // no famous models listed: guess from what the brand is known for and its age
+    // no models with a known body: what the brand is known for and its age
+    if (m.f && m.f < 1930 && (!m.d || m.d < 1945) || /\b(18[89]\d|190\d|191\d|192\d)\b.{0,40}(until|to|–|-)\s*(19[0-3]\d)/.test(a)) return "vintage";
+    if (/\bvans?\b|minibus|light commercial/.test(a)) return "van";
+    if (/pick-?up/.test(a)) return "pickup";
+    if (/off-road|four-wheel drive|4x4|all-terrain|military vehicle|utility vehicle/.test(a)) return "offroad";
+    if (/\bsuvs?\b|sport utility|crossover/.test(a)) return "suv";
+    if (/roadster|cabriolet|convertible/.test(a)) return "roadster";
+    if (/sports cars?|grand tourer|performance cars?|coupés?\b/.test(a)) return "coupe";
+    if (/city cars?|small cars?|subcompact|electric (city|micro)/.test(a)) return "hatch";
+    if (/luxury|limousine|saloon|sedan/.test(a)) return "sedan";
     const t = m.t || [];
     if (t.includes("offroad")) return /truck|lorr|bus/i.test(m.about || "") ? "truck" : "offroad";
     if (t.includes("sports")) return /racing|race/i.test(m.about || "") ? "racing" : "supercar";
@@ -126,9 +145,14 @@
   function photo(src, alt, shape, seed, cls, credit) {
     return `<img class="carph${cls ? " " + cls : ""}" src="${escA(src)}" alt="${escA(alt)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-s="${shape}" data-seed="${escA(seed)}"${credit ? ` title="Photo: ${escA(credit)} (Wikimedia Commons)"` : ""} onerror="CarArt.fail(this)">`;
   }
-  // when there is no photo: a plain placeholder, never a drawing
-  function none(label, cls) { return `<span class="nophoto${cls ? " " + cls : ""}" role="img" aria-label="${escA("No photo of " + label + " yet")}"><b>📷</b><small>No photo yet</small></span>`; }
-  function fail(img) { const s = document.createElement("span"); s.innerHTML = none(img.alt); img.replaceWith(s.firstChild); }
+  // when no free photo exists: a drawing of the right body style for that make or model, clearly marked as an illustration
+  function none(label, cls, shape, seed, year) {
+    if (!shape || !S[shape]) return `<span class="nophoto${cls ? " " + cls : ""}" role="img" aria-label="${escA("No photo of " + label + " yet")}"><b>📷</b><small>No photo yet</small></span>`;
+    // older cars in darker, quieter colours, like the paints of their time
+    const old = shape === "vintage" || (year && year < 1960), o = old ? { sat: 34, light: 34 } : {};
+    return `<span class="nophoto has-art${cls ? " " + cls : ""}" role="img" aria-label="${escA("Illustration of " + label + ", no free photo found")}" title="Illustration: no free photo of ${escA(label)} was found">${art(shape, seed || label, Object.assign(o, { label: "Illustration of " + label }))}<small>✏️ Illustration</small></span>`;
+  }
+  function fail(img) { const s = document.createElement("span"); s.innerHTML = none(img.alt, "", img.dataset.s, img.dataset.seed); img.replaceWith(s.firstChild); }
   const norm = s => String(s).toLowerCase().replace(/\(.*?\)/g, "").replace(/[^a-z0-9]+/g, " ").trim();
   // best photo among a make's full model list for a famous model name
   function findModelImg(make, name) {
@@ -146,14 +170,16 @@
     let f = (window.MAKE_IMG || {})[m.id];
     // "~" marks a logo: shown whole on a light card instead of cropped like a photo
     if (f && f[0] === "~") { f = f.slice(1); return photo(commons(f, cls === "big" ? 480 : 260), m.n + " logo", "", m.id, ((cls || "") + " ph-logo").trim(), f); }
-    return f ? photo(commons(f, cls === "big" ? 640 : 330), m.n, "", m.id, cls, f) : none(m.n, cls);
+    const sh = makeShape(m), yr = m.d && m.d < 1960 ? m.d : m.f;
+    return f ? photo(commons(f, cls === "big" ? 640 : 330), m.n, sh, m.id, cls, f) : none(m.n, cls, sh, m.id, yr);
   }
   function model(mk, name, body, year, cls, qid) {
     const f = qid ? (window.MODEL_IMG || {})[qid] : findModelImg(mk, name);
-    if (f) return photo(commons(f), name, "", mk.id + name, cls, f);
+    const sh = shapeFor(body, name, year);
+    if (f) return photo(commons(f), name, sh, mk.id, cls, f);
     // famous models: upgrade to a photo once the full model list has loaded
-    if (!qid && !window.MODEL_IMG) return `<span class="ph-wait" data-mk="${escA(mk.id)}" data-nm="${escA(name)}">${none(name, cls)}</span>`;
-    return none(name, cls);
+    if (!qid && !window.MODEL_IMG) return `<span class="ph-wait" data-mk="${escA(mk.id)}" data-nm="${escA(name)}">${none(name, cls, sh, mk.id, year)}</span>`;
+    return none(name, cls, sh, mk.id, year);
   }
   function upgrade(root) {
     (root || document).querySelectorAll(".ph-wait").forEach(el => {
@@ -163,7 +189,7 @@
   }
   // the lead photo of a Wikipedia article, fetched when it scrolls into view
   function wiki(title, shape, seed, opts) {
-    return `<span class="ph-wiki" data-wt="${escA(title)}">${none((opts && opts.label || title).replace(/ illustration$/, ""))}</span>`;
+    return `<span class="ph-wiki" data-wt="${escA(title)}">${none((opts && opts.label || title).replace(/ illustration$/, ""), "", shape, seed)}</span>`;
   }
   const wikiCache = {};
   const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); fillWiki(e.target); } }), { rootMargin: "300px" }) : null;
@@ -186,7 +212,7 @@
       const src = s && (s.thumbnail || s.originalimage); if (!src || !el.isConnected) return;
       // only freely licensed photos from Wikimedia Commons, never non-free film or TV images, logos or title cards
       if (!/\/wikipedia\/commons\//.test(src.source) || NOTCAR.test(decodeURIComponent(src.source.split("/").pop()))) { el.classList.remove("ph-wiki"); return; }
-      el.outerHTML = photo(src.source, s.title || t, "", t, "", "via Wikipedia");
+      el.outerHTML = photo(src.source, s.title || t, (el.querySelector("use") || { getAttribute: () => "" }).getAttribute("href").replace("#car-", ""), t, "", "via Wikipedia");
     });
   }
   // load every picture on the page in order; the queue above keeps it to 4 requests at a time

@@ -536,3 +536,11 @@ body { top: 0 !important; }
 /* make logos (used when no photo is known): shown whole on a light card */
 img.carph.ph-logo { object-fit: contain !important; background: #f4f5f7; padding: 10% 14%; box-sizing: border-box; }
 
+
+/* drawings when no free photo exists */
+.nophoto.has-art { background: radial-gradient(120% 90% at 50% 20%, #2a3a55, #141b28); border: 1px solid var(--border); color: var(--muted); position: relative; overflow: hidden; }
+.nophoto.has-art .carart { width: 88%; max-height: 82%; }
+.nophoto.has-art small { position: absolute; right: 8px; bottom: 6px; font-size: 10.5px; padding: 1px 7px; border-radius: 999px; background: rgba(0,0,0,.45); color: #dfe6f3; }
+.thumb .nophoto.has-art small, .tl-art .nophoto.has-art small, .g-art .nophoto.has-art small { display: none; }
+.m-art:has(.nophoto.has-art) { display: block; padding: 0; background: none; }
+
