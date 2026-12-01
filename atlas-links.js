@@ -1,5 +1,5 @@
 /* World Atlas family: links each page to the matching pages of the other atlases, plus a family bar in the footer.
-   Same file on all four sites; the <script> tag says which site it is on: <script src="atlas-links.js" data-site="money|cars|media|know|arch|geo|animal|plant|myth" defer> */
+   Same file on all four sites; the <script> tag says which site it is on: <script src="atlas-links.js" data-site="money|cars|media|know|arch|geo|animal|plant|myth|card" defer> */
 (function () {
   "use strict";
   const me = (document.currentScript && document.currentScript.dataset.site) || "";
@@ -12,7 +12,8 @@
     geo: ["https://world-geology-atlas.vercel.app/", "💎", "World Geology Atlas", "Gems, minerals, rocks, volcanoes and earthquakes"],
     animal: ["https://world-animal-atlas.vercel.app/", "🦁", "World Animal Atlas", "Animals, dinosaurs, pets, cryptids and monsters"],
     plant: ["https://world-plant-atlas.vercel.app/", "🌿", "World Plant Atlas", "Plants, food, herbs, gardens and farming"],
-    myth: ["https://world-myth-atlas.vercel.app/", "🌙", "World Myth Atlas", "Gods, legends, creatures, spirits, the occult and fantasy"]
+    myth: ["https://world-myth-atlas.vercel.app/", "🌙", "World Myth Atlas", "Gods, legends, creatures, spirits, the occult and fantasy"],
+    card: ["https://world-card-atlas.vercel.app/", "🂡", "World Card Atlas", "Card games, trading cards, playing cards, poker and bridge"]
   };
   const K = k => "browse.html?kind=" + k;
   // [site, path, title, why it is related]
@@ -42,7 +43,7 @@
     "media:index": [["know", "learn-online.html", "Learn online", "The best free courses, books and educational channels"], ["cars", "famous.html", "Famous cars", "Cars from films, TV and games"], ["money", "fictional.html", "Fictional money", "Money from films, books and games"]],
     "media:film": [["cars", "famous.html", "Famous cars from films", "The cars that starred on screen"], ["money", "fictional.html", "Fictional money", "Currencies from films"]],
     "media:tv": [["cars", "famous.html", "Famous cars from TV", "The cars that starred on screen"], ["money", "fictional.html", "Fictional money", "Currencies from TV"]],
-    "media:videogame": [["cars", "famous.html", "Cars from video games", "Famous game cars"], ["money", "fictional.html", "Game currencies", "Money from video games"]],
+    "media:videogame": [["card", K("tcg"), "Trading card games", "Magic, Pokémon, Yu-Gi-Oh! and more"], ["cars", "famous.html", "Cars from video games", "Famous game cars"], ["money", "fictional.html", "Game currencies", "Money from video games"]],
     "media:character": [["myth", K("race"), "Fantasy races and beings", "Elves, orcs and more"], ["animal", K("fictionalanimal"), "Fictional animals", "Cartoon and storybook animals"], ["animal", K("monster"), "Monsters", "Kaiju, aliens and creatures"], ["cars", "famous.html", "Famous fictional cars", "What these characters drive"], ["money", "fictional.html", "Fictional money", "What they pay with"]],
     "media:actor": [["cars", "famous.html", "Famous cars from films", "Cars that shared the screen with them"]],
     "media:director": [["cars", "famous.html", "Famous cars from films", "Cars that starred in famous films"]],
@@ -187,12 +188,21 @@
     "myth:object": [["geo", K("famousgem"), "Famous gems", "Real jewels with legends of their own"], ["media", K("film"), "Movies", "Quests for legendary objects"]],
     "myth:society": [["know", K("ideology"), "Ideologies", "Political and social ideas"], ["money", "index.html#catalogue", "Money", "Symbols on banknotes"]],
     "myth:esoteric": [["know", K("religion"), "Religions", "The world's faiths"], ["know", K("school"), "Schools of thought", "Philosophy and its movements"]],
-    "myth:divination": [["know", K("constellation"), "Constellations", "The stars astrologers read"], ["know", K("star"), "Stars", "What the stars really are"]],
+    "myth:divination": [["card", K("deck"), "Tarot cards and decks (card atlas)", "Every tarot trump, suit and deck"], ["know", K("constellation"), "Constellations", "The stars astrologers read"], ["know", K("star"), "Stars", "What the stars really are"]],
     "myth:world": [["media", K("book"), "Books", "The novels behind fantasy worlds"], ["media", K("videogame"), "Video games", "Fantasy game worlds"], ["media", K("character"), "Fictional characters", "Who lives there"]],
     "myth:race": [["media", K("character"), "Fictional characters", "Famous fantasy characters"], ["animal", K("monster"), "Monsters", "Kaiju and creatures from fiction"]],
     "myth:zodiac": [["know", K("constellation"), "Constellations", "The real star patterns"], ["know", K("star"), "Stars", "The science of stars"], ["animal", K("mammal"), "Mammals", "The real animals of the Chinese zodiac"]],
     "myth:pantheons": [["know", K("religion"), "Religions", "Living faiths today"], ["arch", K("temple"), "Temples", "Ancient and modern temples"]],
-    "myth:occultist": [["know", K("scientist"), "Scientists", "Chemistry grew out of alchemy"], ["geo", K("mineral"), "Minerals", "The stones alchemists studied"]],    "know:quiz": [["media", "quiz.html", "Which came first? (media)", "A quiz about films, games and albums"]]
+    "myth:occultist": [["know", K("scientist"), "Scientists", "Chemistry grew out of alchemy"], ["geo", K("mineral"), "Minerals", "The stones alchemists studied"]],    "card:index": [["media", K("videogame"), "Video games", "Including digital card games"], ["myth", "zodiac.html", "Zodiac signs", "Tarot's cousin in fortune-telling"], ["money", "index.html#catalogue", "Money", "Banknotes and coins of every country"]],
+    "card:game": [["media", K("videogame"), "Video games", "Card games went digital"], ["know", K("country"), "Countries", "Where each card game comes from"]],
+    "card:deck": [["myth", K("divination"), "Divination and magic", "Tarot reading and other fortune-telling"], ["media", K("tabletop"), "Tabletop games", "Board games and other games played at the table"]],
+    "card:tcg": [["media", K("tabletop"), "Tabletop games", "Board games and role-playing games"], ["media", K("character"), "Fictional characters", "The characters printed on the cards"], ["myth", K("race"), "Fantasy races", "Elves, dragons and the beings of fantasy"]],
+    "card:famous": [["money", "index.html#catalogue", "Money", "Another great thing to collect"], ["know", K("sport"), "Sports", "The sports behind the cards"]],
+    "card:poker": [["money", "finance.html", "Finance", "Odds, risk and money"], ["know", K("scientist"), "Scientists", "Mathematicians of chance"]],
+    "card:bridge": [["know", K("country"), "Countries", "Where the champions come from"]],
+    "card:magician": [["myth", K("occultist"), "Occultists", "Magic as belief rather than as a show"], ["media", K("film"), "Movies", "Films about magicians"]],
+    "card:hands": [["media", K("gamedesigner"), "Game designers", "The people who invent games"], ["know", K("scientist"), "Scientists", "The mathematicians who worked out probability"]],
+    "card:decks": [["myth", K("divination"), "Divination", "How tarot cards became a way to tell fortunes"], ["know", K("country"), "Countries", "Where each deck is played"]],    "know:quiz": [["media", "quiz.html", "Which came first? (media)", "A quiz about films, games and albums"]]
   };
   const file = (location.pathname.split("/").pop() || "index.html").replace(/\.html$/, "") || "index";
   const P = new URLSearchParams(location.search), kind = P.get("kind") || P.get("list") || "";
