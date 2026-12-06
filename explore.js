@@ -68,7 +68,7 @@
       <div class="xp-links">${site ? `<a href="${esc(site)}" target="_blank" rel="noopener">🌐 Official website</a>` : ""}${wiki ? `<a href="${wiki}" target="_blank" rel="noopener">📖 Wikipedia</a>` : ""}<a href="https://www.wikidata.org/wiki/Q${x[1]}" target="_blank" rel="noopener">🗂️ Wikidata</a></div>
       ${x[3] ? `<p class="xp-note">Picture: <a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(x[3])}" target="_blank" rel="noopener">${esc(x[3])}</a> (Wikimedia Commons)</p>` : ""}</div></div>`;
     $("#xpm").hidden = false; document.body.style.overflow = "hidden";
-    if (wiki) fetch("https://en.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(x[4].replace(/ /g, "_"))).then(r => r.ok ? r.json() : null).catch(() => null).then(s => {
+    if (wiki && window.WIKITEXT) WIKITEXT.render($("#xpabout"), "x-" + kind, x[1], wiki, x[4], () => $("#xpbody h2").textContent === x[0]); else if (wiki) fetch("https://en.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(x[4].replace(/ /g, "_"))).then(r => r.ok ? r.json() : null).catch(() => null).then(s => {
       const d = $("#xpabout"); if (d && $("#xpbody h2").textContent === x[0]) d.innerHTML = s && s.extract ? `<p>${esc(s.extract)}</p><a href="${wiki}" target="_blank" rel="noopener">Read the full article →</a>` : ""; });
   }
   const close = () => { $("#xpm").hidden = true; document.body.style.overflow = ""; };
