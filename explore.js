@@ -85,5 +85,7 @@
   $("#xpby").addEventListener("change", e => { st.by = e.target.value; st.v = ""; render(); });
   $("#xpv").addEventListener("change", e => { st.v = e.target.value; st.limit = 48; render(); });
   $("#xpsort").addEventListener("change", e => { st.sort = e.target.value; st.limit = 48; render(); });
+  const H = location.hash.match(/^#open=x-([\w-]+):(\d+)$/);
+  if (H && kinds.includes(H[1])) { kind = H[1]; load(kind).then(() => { const x = ((window.XDATA || {})[kind] || []).find(i => String(i[1]) === H[2]); if (x) detail(x); }); }
   tabs(); render();
 })();
