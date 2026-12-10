@@ -52,7 +52,7 @@
 "314656":[["know","country",184,"Belarus",1],["know","country",183,"Germany",1]],
 "94209":[["know","desert",184355,"Mojave Desert",1],["know","sea",97,"Atlantic Ocean",1],["weather","tornado",13417205,"2013 El Reno tornado",2],["know","park",305949,"Petrified Forest National Park",2]],
 "168020":[["know","country",813,"Kyrgyzstan",1],["know","country",142,"France",1],["know","country",148,"China",1]],
-"659345":[["know","tool",4243098,"Hook",1],["know","city",2656,"Palermo",1],["know","city",34370,"Rotterdam",1],["know","city",3992,"Liège",1],["know","city",1842,"Luxembourg City",1],["know","city",70,"Bern",1],["know","city",6088,"Alessandria",1],["know","city",13629,"Sassari",1]],
+"659345":[["know","tool",4243098,"Hook",1],["trades","fastener",4243098,"Hook",1],["know","city",2656,"Palermo",1],["know","city",34370,"Rotterdam",1],["know","city",3992,"Liège",1],["know","city",1842,"Luxembourg City",1],["know","city",70,"Bern",1],["know","city",6088,"Alessandria",1]],
 "1165682":[["know","country",184,"Belarus",1],["know","city",160450,"Samsun",1],["know","country",43,"Turkey",1],["know","country",159,"Russia",1],["know","country",212,"Ukraine",1]],
 "1346648":[["know","city",1757,"Helsinki",1],["know","city",125080,"Vaasa",1],["know","country",20,"Norway",1],["know","country",34,"Sweden",1],["know","country",33,"Finland",1],["geo","landform",1322134,"Gulf",1],["know","river",51845,"Ume River",2]],
 "1424697":[["know","country",817,"Kuwait",1],["know","city",35178,"Kuwait City",1],["know","war",37643,"Gulf War",1],["history","war",37643,"Gulf War",1],["history","battle",107802,"2003 invasion of Iraq",1],["know","river",34589,"Euphrates",1],["know","country",796,"Iraq",1]],
