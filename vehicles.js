@@ -3,13 +3,13 @@
   "use strict";
   const { esc } = CA, $ = s => document.querySelector(s);
   const P = new URLSearchParams(location.search);
-  const st = { type: VEH_TYPES[P.get("type")] ? P.get("type") : "aircraft", q: "", sub: "", country: "", sort: "n", photo: true, limit: 60 };
+  const st = { type: VEH_TYPES[P.get("type")] ? P.get("type") : "motorcycle", q: "", sub: "", country: "", sort: "n", photo: true, limit: 60 };
   const ICONS = { truck: "🚚", bus: "🚌", motorcycle: "🏍️", bicycle: "🚲", tractor: "🚜", military: "🪖", train: "🚂", tram: "🚋", aircraft: "✈️", ship: "🚢", submarine: "🌊", space: "🚀", construction: "🏗️", emergency: "🚒", special: "🛷" };
   const loaded = {};
   // [name, qid, maker, country, year, photo, enwiki, sitelinks, heli]
   const load = t => loaded[t] || (loaded[t] = new Promise((ok, bad) => { const s = document.createElement("script"); s.src = "data-veh-" + t + ".js"; s.onload = ok; s.onerror = bad; document.head.appendChild(s); }));
   $("#vtypes").innerHTML = Object.entries(VEH_TYPES).sort((a, b) => a[1].n.localeCompare(b[1].n)).map(([k, v]) => `<button type="button" data-t="${k}"><span>${ICONS[k] || "🚘"}</span><b>${esc(v.n)}</b><small>${v.count.toLocaleString("en")}</small></button>`).join("") +
-    `<a href="space.html"><span>🚀</span><b>Space page</b><small>Spacecraft by kind</small></a><a href="index.html"><span>🚗</span><b>Cars</b><small>The catalogue</small></a>`;
+    `<a href="https://world-transport-atlas.vercel.app/"><span>✈️</span><b>Planes, trains, ships</b><small>World Transport Atlas</small></a><a href="index.html"><span>🚗</span><b>Cars</b><small>The catalogue</small></a>`;
   const link = x => x[6] ? "https://en.wikipedia.org/wiki/" + encodeURIComponent(x[6].replace(/ /g, "_")) : "https://www.wikidata.org/wiki/Q" + x[1];
 
   function setType(t) {

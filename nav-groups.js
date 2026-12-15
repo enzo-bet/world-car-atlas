@@ -7,7 +7,7 @@
       ["🥇", "Gold & finance", ["metals.html", "crypto.html", "finance.html"]],
       ["📚", "Learn", ["security", "marked", "making", "articles.html"]]],
     cars: [["🚗", "Cars", ["index.html", "index.html?view=models", "globe.html", "compare.html", "famous.html"]],
-      ["🚀", "Vehicles", ["vehicles.html", "space.html", "motorsport.html", "roadtrips.html"]],
+      ["🚀", "Vehicles", ["vehicles.html", "motorsport.html", "roadtrips.html"]],
       ["🔧", "Learn", ["parts.html", "history.html"]]]
   };
   const me = document.currentScript, site = me && me.dataset.site;
